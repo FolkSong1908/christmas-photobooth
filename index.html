@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Christmas Photobooth 🎄</title>
+  <title>Christmas Photobooth · เลือกแบบ</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Kanit & Prompt for clean Thai typography -->
+  <!-- Google Fonts: Noto Sans Thai & Kanit -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -19,26 +19,10 @@
             sans: ['Kanit', 'sans-serif'],
           },
           colors: {
-            forest: {
-              900: '#0b2219',
-              800: '#123527',
-              700: '#1a4a36',
-              600: '#246348',
-            },
-            cranberry: {
-              700: '#7a1c28',
-              600: '#9c2232',
-              500: '#bd2b3e',
-            },
-            cream: {
-              50: '#fffdf8',
-              100: '#f9f3e6',
-              200: '#f0e5ce',
-            },
-            gold: {
-              400: '#f0c76e',
-              500: '#dfb04b',
-            },
+            creamBg: '#FBFBF9',
+            ink: '#1E1E1E',
+            mutedInk: '#6E6D68',
+            softBorder: '#E7E4DC',
           },
         },
       },
@@ -46,7 +30,6 @@
   </script>
 
   <style>
-    /* Mobile-first smooth interaction & prevent unwanted zoom on double-tap */
     * {
       -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
@@ -54,60 +37,14 @@
 
     body {
       font-family: 'Kanit', sans-serif;
-      background: radial-gradient(circle at top, #174331 0%, #0d261c 55%, #071711 100%);
-      color: #fffdf8;
+      background-color: #FBFBF9;
+      color: #1E1E1E;
       min-height: 100dvh;
       overflow-x: hidden;
       touch-action: manipulation;
     }
 
-    /* Subtle falling snow canvas */
-    #snow-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Camera flash overlay */
-    #flash-overlay {
-      position: fixed;
-      inset: 0;
-      background: #ffffff;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 60;
-      transition: opacity 0.12s ease-out;
-    }
-
-    #flash-overlay.flash-active {
-      opacity: 0.92;
-      transition: none;
-    }
-
-    /* Countdown pop animation */
-    @keyframes popIn {
-      0% {
-        transform: scale(0.45);
-        opacity: 0;
-      }
-      50% {
-        transform: scale(1.12);
-        opacity: 1;
-      }
-      100% {
-        transform: scale(1);
-        opacity: 1;
-      }
-    }
-
-    .countdown-pop {
-      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* Custom subtle scrollbar for horizontal pill lists */
+    /* Hide scrollbar on horizontal lists */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -116,823 +53,410 @@
       scrollbar-width: none;
     }
 
-    /* Glass card style */
-    .glass-card {
-      background: rgba(255, 253, 248, 0.08);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 253, 248, 0.14);
+    /* Smooth Carousel Track */
+    .carousel-card {
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.36s ease;
+      transform-origin: center center;
+      will-change: transform, opacity;
     }
 
-    .btn-tap:active {
-      transform: scale(0.96);
+    .carousel-card.is-active {
+      transform: scale(1);
+      opacity: 1;
+      z-index: 20;
+      box-shadow: 0 22px 45px rgba(24, 32, 24, 0.16);
     }
 
-    /* Smooth preview transition */
+    .carousel-card.is-side {
+      transform: scale(0.84);
+      opacity: 0.62;
+      z-index: 10;
+      box-shadow: 0 10px 24px rgba(24, 32, 24, 0.08);
+    }
+
+    .carousel-card.is-far {
+      transform: scale(0.74);
+      opacity: 0.35;
+      z-index: 5;
+    }
+
+    /* Camera Flash Overlay */
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 0.14s ease-out;
+    }
+    #flash-overlay.active {
+      opacity: 0.94;
+      transition: none;
+    }
+
+    /* Countdown Pop */
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      55% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .countdown-pop {
+      animation: popIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     video.mirrored {
       transform: scaleX(-1);
     }
 
-    /* Result image subtle shadow */
-    #result-preview-img {
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
-      border-radius: 12px;
-      max-height: 62dvh;
+    .btn-tap:active {
+      transform: scale(0.95);
+    }
+
+    #result-img {
+      box-shadow: 0 20px 44px rgba(20, 26, 20, 0.18);
+      max-height: 58dvh;
       width: auto;
       max-width: 100%;
+      border-radius: 14px;
     }
   </style>
 </head>
-<body class="relative flex flex-col">
-  <!-- Background Falling Snow -->
-  <canvas id="snow-canvas"></canvas>
+<body class="flex flex-col select-none">
 
-  <!-- White Screen Flash Overlay -->
+  <!-- White Flash Overlay -->
   <div id="flash-overlay"></div>
 
   <!-- Hidden File Input for Gallery Upload Fallback -->
-  <input id="file-upload-input" type="file" accept="image/*" multiple class="hidden" />
+  <input id="gallery-input" type="file" accept="image/*" multiple class="hidden" />
 
-  <!-- Toast Notification Container (No alert() used) -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-cream-50 text-forest-900 font-medium text-sm shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 whitespace-nowrap">
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-ink text-white text-xs font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 whitespace-nowrap">
     <span id="toast-icon">✨</span>
-    <span id="toast-message">แจ้งเตือน</span>
+    <span id="toast-msg">แจ้งเตือน</span>
   </div>
 
-  <!-- Header -->
-  <header class="relative z-10 w-full max-w-lg mx-auto px-4 pt-4 pb-2 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-cranberry-500 to-cranberry-700 flex items-center justify-center shadow-lg border border-gold-400/30 text-xl">
-        🎄
+  <!-- ===================================================================== -->
+  <!-- SCREEN 1: TEMPLATE CAROUSEL ("เลือกแบบ") -->
+  <!-- ===================================================================== -->
+  <section id="screen-select" class="min-h-[100dvh] w-full flex flex-col justify-between bg-creamBg">
+    <!-- Top Header -->
+    <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="btn-header-info" type="button" class="btn-tap w-10 h-10 rounded-full border border-softBorder bg-white flex items-center justify-center text-ink shadow-sm shrink-0" aria-label="ย้อนกลับ">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-semibold text-ink leading-tight truncate">เลือกแบบ</h1>
+          <p class="text-[11px] sm:text-xs text-mutedInk truncate">ตู้คริสต์มาส · เลื่อนซ้ายขวาเพื่อดูแบบ เปลี่ยนทีหลังได้ที่แท็บ "แบบ"</p>
+        </div>
       </div>
-      <div>
-        <h1 class="text-lg font-semibold leading-tight tracking-wide text-cream-50">Christmas Booth</h1>
-        <p class="text-[11px] text-cream-200/80 font-light">ถ่ายรูปเก็บความทรงจำ • ฟรี ไม่ต้องโหลดแอป</p>
+
+      <button id="btn-skip-camera" type="button" class="btn-tap px-4 py-2 rounded-full border border-softBorder bg-white text-xs sm:text-sm font-medium text-ink shadow-sm flex items-center gap-1 shrink-0">
+        <span>ข้าม</span>
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </header>
+
+    <!-- Center Horizontal Carousel -->
+    <div class="relative flex-1 w-full flex flex-col items-center justify-center overflow-hidden py-4">
+      <div id="carousel-viewport" class="relative w-full h-[380px] sm:h-[430px] flex items-center justify-center cursor-grab active:cursor-grabbing">
+        <!-- Cards injected via JS -->
+      </div>
+
+      <!-- Controls Under Active Card -->
+      <div class="mt-4 flex items-center justify-center gap-5 sm:gap-7 px-4">
+        <button id="btn-carousel-prev" type="button" class="btn-tap w-11 h-11 rounded-full border border-softBorder bg-white text-ink flex items-center justify-center shadow-sm hover:bg-neutral-50 transition" aria-label="แบบก่อนหน้า">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+
+        <div class="text-center min-w-[165px]">
+          <div id="active-template-name" class="text-base sm:text-lg font-semibold text-ink">คริสต์มาส · พวงหรีด</div>
+          <div id="active-template-meta" class="text-xs text-mutedInk mt-0.5">1 รูป · 2/8</div>
+        </div>
+
+        <button id="btn-carousel-next" type="button" class="btn-tap w-11 h-11 rounded-full border border-softBorder bg-white text-ink flex items-center justify-center shadow-sm hover:bg-neutral-50 transition" aria-label="แบบถัดไป">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
       </div>
     </div>
 
-    <!-- Step Indicator -->
-    <div class="flex items-center gap-1.5 glass-card px-2.5 py-1.5 rounded-full text-xs">
-      <span id="dot-1" class="w-2 h-2 rounded-full bg-gold-400 transition-all"></span>
-      <span id="dot-2" class="w-2 h-2 rounded-full bg-cream-50/30 transition-all"></span>
-      <span id="dot-3" class="w-2 h-2 rounded-full bg-cream-50/30 transition-all"></span>
-    </div>
-  </header>
+    <!-- Bottom Primary CTA ("ถ่ายเลย") -->
+    <footer class="w-full flex flex-col items-center justify-center pb-8 pt-1 px-4">
+      <button id="btn-start-shoot" type="button" class="btn-tap px-10 py-3.5 rounded-full bg-ink text-white font-medium text-base shadow-[0_10px_25px_rgba(30,30,30,0.22)] flex items-center gap-2.5 hover:bg-neutral-800 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+          <circle cx="12" cy="13" r="3.5"/>
+        </svg>
+        <span>ถ่ายเลย</span>
+      </button>
+    </footer>
+  </section>
 
-  <!-- MAIN CONTENT WRAPPER -->
-  <main class="relative z-10 flex-1 w-full max-w-lg mx-auto px-4 pb-8 flex flex-col">
+  <!-- ===================================================================== -->
+  <!-- SCREEN 2: CAMERA & CAPTURE -->
+  <!-- ===================================================================== -->
+  <section id="screen-camera" class="hidden min-h-[100dvh] w-full flex flex-col bg-[#141413] text-white">
+    <!-- Camera Top Bar -->
+    <header class="w-full max-w-lg mx-auto px-4 pt-3.5 pb-2 flex items-center justify-between gap-2">
+      <button id="btn-cam-to-select" type="button" class="btn-tap px-3.5 py-2 rounded-full bg-white/12 border border-white/15 text-xs font-medium flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        <span>แบบ</span>
+      </button>
 
-    <!-- ============================================================ -->
-    <!-- STEP 1: SELECT LAYOUT -->
-    <!-- ============================================================ -->
-    <section id="step-layout" class="flex-1 flex flex-col justify-between pt-3 pb-2">
-      <div>
-        <div class="text-center mb-5">
-          <span class="inline-block px-3 py-1 rounded-full bg-gold-400/15 text-gold-400 text-xs font-medium border border-gold-400/30 mb-2">
-            ขั้นตอนที่ 1 จาก 3
-          </span>
-          <h2 class="text-2xl font-semibold text-cream-50">เลือกรูปแบบกรอบรูป</h2>
-          <p class="text-sm text-cream-200/80 mt-1">เลือกเลย์เอาต์ที่ชอบ แล้วเตรียมโพสท่าได้เลย!</p>
-        </div>
-
-        <!-- 4 Popular Layouts Grid -->
-        <div class="grid grid-cols-2 gap-3.5" id="layout-cards-container">
-          <!-- Photo Strip 1x4 -->
-          <button type="button" data-layout="strip" class="layout-card btn-tap glass-card rounded-3xl p-4 flex flex-col items-center text-center transition-all border-2 border-gold-400 bg-forest-700/50 shadow-lg">
-            <div class="h-28 flex items-center justify-center mb-3">
-              <!-- Mini visual preview: 1x4 strip -->
-              <div class="w-9 h-28 bg-cream-50 rounded-md p-1 flex flex-col gap-1 shadow-md">
-                <div class="flex-1 bg-forest-800/30 rounded-sm"></div>
-                <div class="flex-1 bg-cranberry-600/30 rounded-sm"></div>
-                <div class="flex-1 bg-forest-800/30 rounded-sm"></div>
-                <div class="flex-1 bg-cranberry-600/30 rounded-sm"></div>
-              </div>
-            </div>
-            <div class="font-semibold text-cream-50 text-base">แถบยาว 4 ช่อง</div>
-            <div class="text-[11px] text-cream-200/75 mt-0.5">Photo Strip (1×4) • ฮิตสุด!</div>
-          </button>
-
-          <!-- Grid 2x2 -->
-          <button type="button" data-layout="grid" class="layout-card btn-tap glass-card rounded-3xl p-4 flex flex-col items-center text-center transition-all border-2 border-transparent hover:border-cream-50/30">
-            <div class="h-28 flex items-center justify-center mb-3">
-              <!-- Mini visual preview: 2x2 grid -->
-              <div class="w-20 h-24 bg-cream-50 rounded-md p-1.5 grid grid-cols-2 grid-rows-2 gap-1.5 shadow-md">
-                <div class="bg-forest-800/30 rounded-sm"></div>
-                <div class="bg-cranberry-600/30 rounded-sm"></div>
-                <div class="bg-cranberry-600/30 rounded-sm"></div>
-                <div class="bg-forest-800/30 rounded-sm"></div>
-              </div>
-            </div>
-            <div class="font-semibold text-cream-50 text-base">กริด 4 ช่อง</div>
-            <div class="text-[11px] text-cream-200/75 mt-0.5">Grid 2×2 • เหมาะกับแก๊งเพื่อน</div>
-          </button>
-
-          <!-- Polaroid 1x1 -->
-          <button type="button" data-layout="polaroid" class="layout-card btn-tap glass-card rounded-3xl p-4 flex flex-col items-center text-center transition-all border-2 border-transparent hover:border-cream-50/30">
-            <div class="h-28 flex items-center justify-center mb-3">
-              <!-- Mini visual preview: 1x1 polaroid -->
-              <div class="w-20 h-24 bg-cream-50 rounded-md p-1.5 pb-5 flex flex-col shadow-md">
-                <div class="flex-1 bg-cranberry-600/30 rounded-sm"></div>
-              </div>
-            </div>
-            <div class="font-semibold text-cream-50 text-base">โพลารอยด์</div>
-            <div class="text-[11px] text-cream-200/75 mt-0.5">1 ช็อตเต็มใบ • มู้ดฟิล์ม</div>
-          </button>
-
-          <!-- Double Shot 1x2 -->
-          <button type="button" data-layout="double" class="layout-card btn-tap glass-card rounded-3xl p-4 flex flex-col items-center text-center transition-all border-2 border-transparent hover:border-cream-50/30">
-            <div class="h-28 flex items-center justify-center mb-3">
-              <!-- Mini visual preview: 1x2 double -->
-              <div class="w-16 h-24 bg-cream-50 rounded-md p-1.5 flex flex-col gap-1.5 shadow-md">
-                <div class="flex-1 bg-forest-800/30 rounded-sm"></div>
-                <div class="flex-1 bg-cranberry-600/30 rounded-sm"></div>
-              </div>
-            </div>
-            <div class="font-semibold text-cream-50 text-base">คู่แนวตั้ง</div>
-            <div class="text-[11px] text-cream-200/75 mt-0.5">2 ช็อต (1×2) • ถ่ายง่าย จบไว</div>
-          </button>
-        </div>
+      <div class="text-center min-w-0">
+        <div id="cam-template-title" class="text-sm font-medium truncate">คริสต์มาส · พวงหรีด</div>
+        <div id="cam-shot-counter" class="text-[11px] text-white/65">ช็อตที่ 1 / 1</div>
       </div>
 
-      <!-- Bottom CTA -->
-      <div class="mt-6 space-y-2.5">
-        <button id="btn-go-camera" type="button" class="btn-tap w-full py-4 rounded-2xl bg-gradient-to-r from-cranberry-600 to-cranberry-500 text-cream-50 font-semibold text-lg shadow-xl border border-gold-400/30 flex items-center justify-center gap-2 transition-all">
-          <span>เปิดกล้องเริ่มถ่ายรูป</span>
-          <span>📸</span>
-        </button>
-        <p class="text-center text-[11px] text-cream-200/65">
-          รูปทั้งหมดประมวลผลในเครื่องคุณ 100% ไม่มีการอัปโหลดขึ้นเซิร์ฟเวอร์
-        </p>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-mirror" type="button" class="btn-tap w-9 h-9 rounded-full bg-white/12 border border-white/15 flex items-center justify-center text-sm" title="กลับด้านซ้าย-ขวา">🪞</button>
+        <button id="btn-flip-cam" type="button" class="btn-tap w-9 h-9 rounded-full bg-white/12 border border-white/15 flex items-center justify-center text-sm" title="สลับกล้องหน้า/หลัง">🔄</button>
       </div>
-    </section>
+    </header>
 
-    <!-- ============================================================ -->
-    <!-- STEP 2: CAMERA & CAPTURE -->
-    <!-- ============================================================ -->
-    <section id="step-camera" class="hidden flex-1 flex flex-col gap-3 pt-1">
-      <!-- Top Bar Controls -->
-      <div class="flex items-center justify-between gap-2">
-        <button id="btn-back-layout" type="button" class="btn-tap glass-card px-3.5 py-2 rounded-full text-xs font-medium text-cream-50 flex items-center gap-1.5">
-          <span>←</span>
-          <span>เปลี่ยนกรอบ</span>
-        </button>
+    <!-- Live Camera Viewport -->
+    <main class="flex-1 w-full max-w-lg mx-auto px-4 flex flex-col justify-center gap-3 pb-6">
+      <div class="relative w-full aspect-[3/4] max-h-[58dvh] mx-auto rounded-3xl overflow-hidden bg-black border border-white/15 shadow-2xl">
+        <video id="video-el" autoplay playsinline muted class="w-full h-full object-cover mirrored"></video>
 
-        <div class="flex items-center gap-2">
-          <!-- Timer Toggle (3s / 5s) -->
-          <button id="btn-timer-toggle" type="button" class="btn-tap glass-card px-3 py-2 rounded-full text-xs font-medium text-gold-400 flex items-center gap-1">
-            <span>⏱️</span>
-            <span id="timer-label">3 วิ</span>
-          </button>
-
-          <!-- Sound Mute Toggle -->
-          <button id="btn-sound-toggle" type="button" class="btn-tap glass-card w-9 h-9 rounded-full flex items-center justify-center text-sm" title="เปิด/ปิดเสียงชัตเตอร์">
-            🔊
-          </button>
+        <!-- Position Guide Overlay -->
+        <div id="guide-overlay" class="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div id="guide-shape" class="w-56 h-56 rounded-full border-2 border-dashed border-white/45"></div>
         </div>
-      </div>
 
-      <!-- Camera Viewport Card -->
-      <div class="relative w-full aspect-[3/4] max-h-[56dvh] mx-auto rounded-3xl overflow-hidden bg-forest-900 border-2 border-cream-50/15 shadow-2xl flex items-center justify-center">
-        <!-- Live Video Element -->
-        <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover mirrored"></video>
+        <!-- Countdown Overlay -->
+        <div id="countdown-box" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none bg-black/20">
+          <span id="countdown-text" class="text-8xl font-bold text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.6)]">3</span>
+        </div>
 
-        <!-- Camera Error / Permission Fallback Overlay -->
-        <div id="camera-error-box" class="hidden absolute inset-0 bg-forest-900/95 p-6 flex flex-col items-center justify-center text-center gap-3 z-20">
+        <!-- Camera Error / Permission Fallback -->
+        <div id="camera-error" class="hidden absolute inset-0 bg-[#1A1A18]/95 p-6 flex flex-col items-center justify-center text-center gap-3">
           <div class="text-4xl">📷</div>
-          <h3 class="text-lg font-semibold text-cream-50">ไม่สามารถเปิดกล้องได้</h3>
-          <p class="text-xs text-cream-200/80 leading-relaxed max-w-xs">
-            หากเปิดลิงก์จากใน LINE หรือยังไม่ได้อนุญาตสิทธิ์กล้อง กรุณากดเปิดใน <b>Safari / Chrome</b> หรือเลือกรูปจากอัลบั้มแทนได้เลยครับ
+          <h3 class="text-base font-semibold">เปิดกล้องไม่สำเร็จ</h3>
+          <p class="text-xs text-white/75 leading-relaxed max-w-xs">
+            หากสแกนจากใน LINE หรือยังไม่ได้อนุญาตกล้อง กรุณาเปิดลิงก์ใน <b>Safari / Chrome</b> หรือเลือกรูปจากอัลบั้มได้เลยครับ
           </p>
-          <div class="flex flex-col gap-2 w-full max-w-[220px] mt-1">
-            <button id="btn-retry-camera" type="button" class="btn-tap w-full py-2.5 rounded-xl bg-forest-600 text-cream-50 text-sm font-medium">
-              ลองเปิดกล้องอีกครั้ง
-            </button>
-            <button id="btn-error-upload" type="button" class="btn-tap w-full py-2.5 rounded-xl bg-cranberry-600 text-cream-50 text-sm font-medium">
-              เลือกรูปจากอัลบั้ม
-            </button>
+          <div class="flex flex-col gap-2 w-full max-w-[210px] mt-1">
+            <button id="btn-retry-cam" type="button" class="btn-tap py-2.5 rounded-full bg-white text-ink text-xs font-semibold">ลองเปิดกล้องอีกครั้ง</button>
+            <button id="btn-err-upload" type="button" class="btn-tap py-2.5 rounded-full bg-white/15 border border-white/25 text-white text-xs font-medium">อัปโหลดรูปจากอัลบั้ม</button>
           </div>
         </div>
-
-        <!-- Slot Progress Badge -->
-        <div class="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/45 backdrop-blur-md text-xs font-medium text-cream-50 border border-white/15">
-          ช็อต <span id="shot-progress-text">1 / 4</span>
-        </div>
-
-        <!-- Quick Retake Indicator when retaking a specific slot -->
-        <div id="retake-badge" class="hidden absolute top-3 right-3 px-3 py-1 rounded-full bg-gold-500 text-forest-900 text-xs font-semibold shadow-md">
-          กำลังถ่ายซ่อมช่องนี้
-        </div>
-
-        <!-- Big Countdown Number Overlay -->
-        <div id="countdown-overlay" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-          <div id="countdown-number" class="text-8xl font-bold text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)]">3</div>
-        </div>
-
-        <!-- Subtle floating camera flip & mirror buttons inside viewport bottom -->
-        <div class="absolute bottom-3 right-3 flex items-center gap-2 z-10">
-          <button id="btn-mirror-toggle" type="button" class="btn-tap px-3 py-2 rounded-full bg-black/45 backdrop-blur-md text-xs text-cream-50 border border-white/20 flex items-center gap-1" title="กลับด้านภาพ">
-            <span>🪞</span>
-            <span>กลับด้าน</span>
-          </button>
-          <button id="btn-switch-camera" type="button" class="btn-tap w-10 h-10 rounded-full bg-black/45 backdrop-blur-md text-base text-cream-50 border border-white/20 flex items-center justify-center" title="สลับกล้องหน้า/หลัง">
-            🔄
-          </button>
-        </div>
       </div>
 
-      <!-- Captured Slot Thumbnails (tap any slot to retake just that slot) -->
-      <div class="flex items-center justify-center gap-2" id="slot-thumbnails">
-        <!-- Dynamically injected -->
-      </div>
+      <!-- Captured Slot Thumbnails -->
+      <div id="cam-slots" class="flex items-center justify-center gap-2 min-h-[52px]"></div>
 
-      <!-- Filter Selector Pills -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5" id="camera-filter-bar">
-        <!-- Dynamically injected -->
-      </div>
+      <!-- Color Filter Pills -->
+      <div id="cam-filters" class="flex items-center justify-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
 
-      <!-- Capture Actions Row -->
-      <div class="flex items-center justify-between gap-3 pt-1 mt-auto">
-        <!-- Upload from Gallery Fallback -->
-        <button id="btn-upload-gallery" type="button" class="btn-tap glass-card flex-1 py-3.5 rounded-2xl text-xs font-medium text-cream-50 flex flex-col items-center justify-center gap-1">
+      <!-- Shutter Controls Row -->
+      <div class="flex items-center justify-between gap-4 pt-1">
+        <button id="btn-upload" type="button" class="btn-tap flex-1 py-3 rounded-2xl bg-white/10 border border-white/15 text-xs font-medium flex flex-col items-center gap-1">
           <span class="text-base">🖼️</span>
           <span>อัปโหลดรูป</span>
         </button>
 
-        <!-- Main Shutter Button -->
-        <button id="btn-shutter" type="button" class="btn-tap relative w-20 h-20 rounded-full bg-cream-50 p-1.5 shadow-[0_0_25px_rgba(240,199,110,0.45)] flex items-center justify-center shrink-0">
-          <div class="w-full h-full rounded-full bg-gradient-to-br from-cranberry-500 to-cranberry-700 border-2 border-white/60 flex items-center justify-center text-white text-2xl">
-            ●
+        <button id="btn-shutter" type="button" class="btn-tap w-20 h-20 rounded-full bg-white p-1.5 shadow-[0_0_25px_rgba(255,255,255,0.28)] flex items-center justify-center shrink-0">
+          <div class="w-full h-full rounded-full bg-white border-2 border-ink/20 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-full bg-[#D9383A]"></div>
           </div>
         </button>
 
-        <!-- Next / Done or Reset Button -->
-        <button id="btn-finish-or-reset" type="button" class="btn-tap glass-card flex-1 py-3.5 rounded-2xl text-xs font-medium text-cream-50 flex flex-col items-center justify-center gap-1">
+        <button id="btn-reset-shots" type="button" class="btn-tap flex-1 py-3 rounded-2xl bg-white/10 border border-white/15 text-xs font-medium flex flex-col items-center gap-1">
           <span class="text-base">↻</span>
-          <span>ถ่ายใหม่หมด</span>
+          <span>ถ่ายใหม่</span>
         </button>
       </div>
-    </section>
+    </main>
+  </section>
 
-    <!-- ============================================================ -->
-    <!-- STEP 3: CUSTOMIZE FRAME & EXPORT -->
-    <!-- ============================================================ -->
-    <section id="step-result" class="hidden flex-1 flex flex-col gap-3.5 pt-1">
-      <!-- Top Bar -->
-      <div class="flex items-center justify-between">
-        <button id="btn-back-camera" type="button" class="btn-tap glass-card px-3.5 py-2 rounded-full text-xs font-medium text-cream-50 flex items-center gap-1.5">
-          <span>←</span>
-          <span>ถ่ายใหม่อีกครั้ง</span>
-        </button>
-        <span class="text-xs text-gold-400 font-medium px-3 py-1.5 rounded-full bg-gold-400/15 border border-gold-400/30">
-          ขั้นตอนที่ 3 • แต่งกรอบ & บันทึก
-        </span>
-      </div>
+  <!-- ===================================================================== -->
+  <!-- SCREEN 3: PREVIEW & EXPORT -->
+  <!-- ===================================================================== -->
+  <section id="screen-result" class="hidden min-h-[100dvh] w-full flex flex-col bg-creamBg">
+    <!-- Top Header -->
+    <header class="w-full max-w-2xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between">
+      <button id="btn-res-to-select" type="button" class="btn-tap px-3.5 py-2 rounded-full border border-softBorder bg-white text-xs font-medium text-ink shadow-sm flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        <span>เลือกแบบ</span>
+      </button>
+      <div class="text-sm font-semibold text-ink">พรีวิว & บันทึก</div>
+      <button id="btn-res-retake" type="button" class="btn-tap px-3.5 py-2 rounded-full border border-softBorder bg-white text-xs font-medium text-ink shadow-sm">
+        ถ่ายใหม่
+      </button>
+    </header>
 
-      <!-- High-Res Canvas Preview Container -->
-      <div class="flex-1 flex flex-col items-center justify-center min-h-[38dvh] py-1">
-        <img id="result-preview-img" alt="Christmas Photobooth Result" class="select-auto" />
+    <main class="flex-1 w-full max-w-2xl mx-auto px-4 pb-8 flex flex-col justify-between gap-4">
+      <!-- High-res Output Preview -->
+      <div class="flex-1 flex items-center justify-center py-2">
+        <img id="result-img" alt="Christmas Photobooth Output" class="select-auto" />
         <canvas id="export-canvas" class="hidden"></canvas>
       </div>
 
-      <!-- Frame Theme Switcher -->
-      <div class="glass-card rounded-3xl p-3.5 space-y-3">
-        <div>
-          <div class="text-xs font-medium text-cream-200/90 mb-2 flex items-center justify-between">
-            <span>เลือกธีมกรอบคริสต์มาส</span>
-            <span class="text-[10px] text-gold-400">เปลี่ยนได้ทันที</span>
-          </div>
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="frame-theme-bar">
-            <!-- Dynamically injected -->
-          </div>
+      <!-- Instant Template Switcher (no need to retake) -->
+      <div class="bg-white border border-softBorder rounded-3xl p-3.5 shadow-sm">
+        <div class="text-xs font-medium text-mutedInk mb-2 flex items-center justify-between">
+          <span>เปลี่ยนแบบกรอบได้ทันที</span>
+          <span class="text-[10px]">แตะเพื่อลองแบบอื่น</span>
         </div>
-
-        <div>
-          <div class="text-xs font-medium text-cream-200/90 mb-2">ฟิลเตอร์โทนสี</div>
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="result-filter-bar">
-            <!-- Dynamically injected -->
-          </div>
-        </div>
+        <div id="result-template-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
 
-      <!-- Save & Share Buttons -->
-      <div class="space-y-2.5">
+      <!-- Export Actions -->
+      <div class="space-y-2">
         <div class="grid grid-cols-2 gap-2.5">
-          <button id="btn-download" type="button" class="btn-tap py-3.5 px-3 rounded-2xl bg-gradient-to-r from-cranberry-600 to-cranberry-500 text-cream-50 font-semibold text-sm shadow-lg border border-gold-400/30 flex items-center justify-center gap-2">
+          <button id="btn-save-png" type="button" class="btn-tap py-3.5 rounded-full bg-ink text-white font-medium text-sm shadow-lg flex items-center justify-center gap-2">
             <span>💾</span>
-            <span>บันทึกรูป (PNG)</span>
+            <span>บันทึกภาพ (PNG)</span>
           </button>
-
-          <button id="btn-share" type="button" class="btn-tap py-3.5 px-3 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-400 text-forest-900 font-semibold text-sm shadow-lg flex items-center justify-center gap-2">
+          <button id="btn-share" type="button" class="btn-tap py-3.5 rounded-full bg-white border border-softBorder text-ink font-medium text-sm shadow-sm flex items-center justify-center gap-2">
             <span>📲</span>
             <span>แชร์ / ลงอัลบั้ม</span>
           </button>
         </div>
-
-        <p class="text-center text-[11px] text-cream-200/80 leading-relaxed">
-          💡 หากใช้บน <b>iPhone (Safari)</b> สามารถ<b>กดค้างที่รูปภาพด้านบน</b>เพื่อบันทึกลงอัลบั้มได้เช่นกัน
+        <p class="text-center text-[11px] text-mutedInk">
+          หากใช้ iPhone (Safari) สามารถกดค้างที่รูปด้านบนเพื่อบันทึกลงอัลบั้มได้เช่นกัน
         </p>
       </div>
-    </section>
-
-  </main>
+    </main>
+  </section>
 
   <script>
     // =========================================================================
-    // 1. CONFIGURATION: LAYOUTS, FRAME THEMES, AND FILTERS
+    // 1. TEMPLATES CONFIGURATION (8 CHRISTMAS FRAMES, NO CLUTTERED TEXT)
     // =========================================================================
-    const LAYOUTS = {
-      strip: {
-        id: 'strip',
-        name: 'แถบยาว 4 ช่อง',
-        slots: 4,
-        width: 600,
-        height: 1800,
-        // Exact slot rectangles [x, y, w, h]
+    const TEMPLATES = [
+      {
+        id: 'window',
+        name: 'บ้านคริสต์มาส · หน้าต่าง',
+        slots: 3,
+        width: 900,
+        height: 1260,
+        guide: 'rect',
         rects: [
-          { x: 42, y: 48, w: 516, h: 396 },
-          { x: 42, y: 472, w: 516, h: 396 },
-          { x: 42, y: 896, w: 516, h: 396 },
-          { x: 42, y: 1320, w: 516, h: 396 },
+          { type: 'rect', x: 160, y: 310, w: 580, h: 225, r: 10 },
+          { type: 'rect', x: 160, y: 585, w: 580, h: 225, r: 10 },
+          { type: 'rect', x: 160, y: 860, w: 580, h: 225, r: 10 },
         ],
-        radius: 20,
       },
-      grid: {
-        id: 'grid',
-        name: 'กริด 2×2',
-        slots: 4,
-        width: 1200,
-        height: 1500,
-        rects: [
-          { x: 56, y: 70, w: 528, h: 640 },
-          { x: 616, y: 70, w: 528, h: 640 },
-          { x: 56, y: 742, w: 528, h: 640 },
-          { x: 616, y: 742, w: 528, h: 640 },
-        ],
-        radius: 26,
-      },
-      polaroid: {
-        id: 'polaroid',
-        name: 'โพลารอยด์',
+      {
+        id: 'wreath',
+        name: 'คริสต์มาส · พวงหรีด',
         slots: 1,
-        width: 1080,
-        height: 1350,
+        width: 900,
+        height: 1260,
+        guide: 'circle',
         rects: [
-          { x: 64, y: 64, w: 952, h: 1020 },
+          { type: 'circle', cx: 450, cy: 610, r: 300 },
         ],
-        radius: 18,
       },
-      double: {
+      {
+        id: 'baubles',
+        name: 'ลูกบอลคริสต์มาส',
+        slots: 4,
+        width: 900,
+        height: 1260,
+        guide: 'circle',
+        rects: [
+          { type: 'circle', cx: 250, cy: 400, r: 165 },
+          { type: 'circle', cx: 650, cy: 400, r: 165 },
+          { type: 'circle', cx: 250, cy: 900, r: 165 },
+          { type: 'circle', cx: 650, cy: 900, r: 165 },
+        ],
+      },
+      {
+        id: 'santa',
+        name: 'ซานต้าน้อย',
+        slots: 1,
+        width: 900,
+        height: 1260,
+        guide: 'circle',
+        rects: [
+          { type: 'circle', cx: 450, cy: 600, r: 235 },
+        ],
+      },
+      {
+        id: 'strip',
+        name: 'Photo Strip 1×4',
+        slots: 4,
+        width: 540,
+        height: 1440,
+        guide: 'rect',
+        rects: [
+          { type: 'rect', x: 42, y: 48, w: 456, h: 306, r: 18 },
+          { type: 'rect', x: 42, y: 382, w: 456, h: 306, r: 18 },
+          { type: 'rect', x: 42, y: 716, w: 456, h: 306, r: 18 },
+          { type: 'rect', x: 42, y: 1050, w: 456, h: 306, r: 18 },
+        ],
+      },
+      {
+        id: 'grid',
+        name: 'Grid 2×2',
+        slots: 4,
+        width: 900,
+        height: 1200,
+        guide: 'rect',
+        rects: [
+          { type: 'rect', x: 48, y: 56, w: 388, h: 520, r: 20 },
+          { type: 'rect', x: 464, y: 56, w: 388, h: 520, r: 20 },
+          { type: 'rect', x: 48, y: 604, w: 388, h: 520, r: 20 },
+          { type: 'rect', x: 464, y: 604, w: 388, h: 520, r: 20 },
+        ],
+      },
+      {
+        id: 'polaroid',
+        name: 'Polaroid 1×1',
+        slots: 1,
+        width: 900,
+        height: 1125,
+        guide: 'rect',
+        rects: [
+          { type: 'rect', x: 64, y: 64, w: 772, h: 800, r: 14 },
+        ],
+      },
+      {
         id: 'double',
-        name: 'คู่แนวตั้ง',
+        name: 'Double Shot 1×2',
         slots: 2,
         width: 900,
-        height: 1500,
+        height: 1260,
+        guide: 'rect',
         rects: [
-          { x: 54, y: 58, w: 792, h: 660 },
-          { x: 54, y: 750, w: 792, h: 660 },
+          { type: 'rect', x: 70, y: 68, w: 760, h: 530, r: 22 },
+          { type: 'rect', x: 70, y: 648, w: 760, h: 530, r: 22 },
         ],
-        radius: 24,
-      },
-    };
-
-    const FRAME_THEMES = [
-      {
-        id: 'cream',
-        label: 'ครีมมินิมอล',
-        swatch: '#f9f3e6',
-        bg: '#f9f3e6',
-        border: '#e5d5b5',
-        accent: '#c9a24b',
-        decor: 'stars-holly',
-      },
-      {
-        id: 'burgundy',
-        label: 'แดงเบอร์กันดี',
-        swatch: '#7a1c28',
-        bg: '#7a1c28',
-        border: '#5a121b',
-        accent: '#f5d79b',
-        decor: 'snow-bows',
-      },
-      {
-        id: 'forest',
-        label: 'เขียวคริสต์มาส',
-        swatch: '#123527',
-        bg: '#123527',
-        border: '#0c241b',
-        accent: '#f0c76e',
-        decor: 'lights-pine',
-      },
-      {
-        id: 'white',
-        label: 'ขาวคลีน',
-        swatch: '#ffffff',
-        bg: '#ffffff',
-        border: '#e8e8e8',
-        accent: '#d4af37',
-        decor: 'sparkle',
-      },
-      {
-        id: 'candy',
-        label: 'ลายลูกกวาด',
-        swatch: 'repeating-linear-gradient(45deg, #c62839, #c62839 6px, #fff8f0 6px, #fff8f0 12px)',
-        bg: '#fff8f0',
-        border: '#c62839',
-        accent: '#c62839',
-        decor: 'candy-stripe',
       },
     ];
 
     const FILTERS = [
       { id: 'normal', label: 'ปกติ', css: 'none' },
-      { id: 'warm', label: 'วอร์มคริสต์มาส', css: 'sepia(0.22) saturate(1.22) contrast(1.04) brightness(1.03)' },
-      { id: 'film', label: 'ฟิล์ม', css: 'contrast(1.08) saturate(0.88) sepia(0.14) brightness(0.98)' },
-      { id: 'bw', label: 'ขาว-ดำ', css: 'grayscale(1) contrast(1.12) brightness(1.02)' },
-      { id: 'glow', label: 'ฟุ้งละมุน', css: 'brightness(1.08) contrast(0.96) saturate(1.08)' },
+      { id: 'warm', label: 'Warm Xmas', css: 'sepia(0.22) saturate(1.22) contrast(1.04) brightness(1.03)' },
+      { id: 'film', label: 'Film', css: 'contrast(1.08) saturate(0.88) sepia(0.14) brightness(0.98)' },
+      { id: 'bw', label: 'B&W', css: 'grayscale(1) contrast(1.12) brightness(1.02)' },
+      { id: 'pastel', label: 'Pastel', css: 'brightness(1.09) contrast(0.94) saturate(1.08)' },
     ];
 
     // =========================================================================
-    // 2. APPLICATION STATE
+    // 2. STATE
     // =========================================================================
     const state = {
-      step: 1,
-      layoutId: 'strip',
-      frameId: 'cream',
+      activeIndex: 1, // Start on "คริสต์มาส · พวงหรีด" just like reference!
       filterId: 'normal',
-      timerSeconds: 3,
-      soundEnabled: true,
-      facingMode: 'user', // 'user' | 'environment'
       mirrored: true,
+      facingMode: 'user',
       stream: null,
-      photos: [], // Array of HTMLCanvasElement / DataURL strings matching layout slots
-      activeSlotIndex: 0,
-      retakingSingle: false,
+      photos: [],
+      slotCursor: 0,
       isCapturing: false,
     };
 
-    // DOM Elements
-    const stepLayout = document.getElementById('step-layout');
-    const stepCamera = document.getElementById('step-camera');
-    const stepResult = document.getElementById('step-result');
-
-    const dot1 = document.getElementById('dot-1');
-    const dot2 = document.getElementById('dot-2');
-    const dot3 = document.getElementById('dot-3');
-
-    const videoEl = document.getElementById('camera-video');
-    const cameraErrorBox = document.getElementById('camera-error-box');
-    const countdownOverlay = document.getElementById('countdown-overlay');
-    const countdownNumber = document.getElementById('countdown-number');
-    const flashOverlay = document.getElementById('flash-overlay');
-    const shotProgressText = document.getElementById('shot-progress-text');
-    const retakeBadge = document.getElementById('retake-badge');
-    const slotThumbnails = document.getElementById('slot-thumbnails');
-    const fileUploadInput = document.getElementById('file-upload-input');
-
-    const exportCanvas = document.getElementById('export-canvas');
-    const resultPreviewImg = document.getElementById('result-preview-img');
+    const getTemplate = (idx = state.activeIndex) => TEMPLATES[(idx + TEMPLATES.length) % TEMPLATES.length];
 
     // =========================================================================
-    // 3. UTILITIES: TOAST & SHUTTER SOUND (Web Audio API)
-    // =========================================================================
-    let toastTimer = null;
-    function showToast(message, icon = '✨') {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-message').textContent = message;
-      document.getElementById('toast-icon').textContent = icon;
-      toast.classList.remove('opacity-0', 'pointer-events-none');
-      toast.classList.add('opacity-100');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        toast.classList.add('opacity-0', 'pointer-events-none');
-      }, 2400);
-    }
-
-    function playBeep(freq = 880, duration = 0.08, type = 'sine') {
-      if (!state.soundEnabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + duration);
-      } catch (e) {
-        // Ignore audio errors on restricted devices
-      }
-    }
-
-    function playShutterSound() {
-      if (!state.soundEnabled) return;
-      playBeep(1200, 0.05, 'triangle');
-      setTimeout(() => playBeep(600, 0.09, 'sine'), 40);
-    }
-
-    function triggerFlash() {
-      flashOverlay.classList.add('flash-active');
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          flashOverlay.classList.remove('flash-active');
-        }, 70);
-      });
-    }
-
-    // =========================================================================
-    // 4. FALLING SNOW BACKGROUND ANIMATION
-    // =========================================================================
-    function initSnow() {
-      const canvas = document.getElementById('snow-canvas');
-      const ctx = canvas.getContext('2d');
-      let width = (canvas.width = window.innerWidth);
-      let height = (canvas.height = window.innerHeight);
-
-      const flakes = Array.from({ length: 42 }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: Math.random() * 2.4 + 0.9,
-        d: Math.random() * 0.7 + 0.35,
-        o: Math.random() * 0.45 + 0.15,
-      }));
-
-      window.addEventListener('resize', () => {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-      });
-
-      function draw() {
-        ctx.clearRect(0, 0, width, height);
-        flakes.forEach((f) => {
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 253, 248, ${f.o})`;
-          ctx.fill();
-          f.y += f.d;
-          f.x += Math.sin(f.y * 0.01) * 0.35;
-          if (f.y > height + 5) {
-            f.y = -5;
-            f.x = Math.random() * width;
-          }
-        });
-        requestAnimationFrame(draw);
-      }
-      draw();
-    }
-
-    // =========================================================================
-    // 5. STEP NAVIGATION
-    // =========================================================================
-    function goToStep(stepNumber) {
-      state.step = stepNumber;
-      stepLayout.classList.toggle('hidden', stepNumber !== 1);
-      stepCamera.classList.toggle('hidden', stepNumber !== 2);
-      stepResult.classList.toggle('hidden', stepNumber !== 3);
-
-      dot1.className = `w-2 h-2 rounded-full transition-all ${stepNumber === 1 ? 'bg-gold-400 w-5' : 'bg-cream-50/30'}`;
-      dot2.className = `w-2 h-2 rounded-full transition-all ${stepNumber === 2 ? 'bg-gold-400 w-5' : 'bg-cream-50/30'}`;
-      dot3.className = `w-2 h-2 rounded-full transition-all ${stepNumber === 3 ? 'bg-gold-400 w-5' : 'bg-cream-50/30'}`;
-
-      if (stepNumber === 2) {
-        startCamera();
-        renderSlotThumbnails();
-        updateProgressUI();
-      } else {
-        stopCamera();
-      }
-
-      if (stepNumber === 3) {
-        renderFinalCanvas();
-      }
-    }
-
-    // =========================================================================
-    // 6. CAMERA MANAGEMENT
-    // =========================================================================
-    async function startCamera() {
-      stopCamera();
-      cameraErrorBox.classList.add('hidden');
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        cameraErrorBox.classList.remove('hidden');
-        return;
-      }
-
-      try {
-        const constraints = {
-          video: {
-            facingMode: { ideal: state.facingMode },
-            width: { ideal: 1280 },
-            height: { ideal: 960 },
-          },
-          audio: false,
-        };
-        const stream = await navigator.mediaDevices.getUserMedia(constraints);
-        state.stream = stream;
-        videoEl.srcObject = stream;
-        await videoEl.play();
-        applyMirrorAndFilterToVideo();
-      } catch (err) {
-        console.warn('Camera error:', err);
-        cameraErrorBox.classList.remove('hidden');
-      }
-    }
-
-    function stopCamera() {
-      if (state.stream) {
-        state.stream.getTracks().forEach((t) => t.stop());
-        state.stream = null;
-      }
-    }
-
-    function applyMirrorAndFilterToVideo() {
-      videoEl.classList.toggle('mirrored', state.mirrored);
-      const filterObj = FILTERS.find((f) => f.id === state.filterId) || FILTERS[0];
-      videoEl.style.filter = filterObj.css;
-    }
-
-    // =========================================================================
-    // 7. CAPTURE LOGIC (COUNTDOWN + SNAPSHOT + UPLOAD FALLBACK)
-    // =========================================================================
-    function getCurrentLayout() {
-      return LAYOUTS[state.layoutId] || LAYOUTS.strip;
-    }
-
-    function updateProgressUI() {
-      const layout = getCurrentLayout();
-      const displayIdx = Math.min(state.activeSlotIndex + 1, layout.slots);
-      shotProgressText.textContent = `${displayIdx} / ${layout.slots}`;
-      retakeBadge.classList.toggle('hidden', !state.retakingSingle);
-    }
-
-    function renderSlotThumbnails() {
-      const layout = getCurrentLayout();
-      slotThumbnails.innerHTML = '';
-
-      for (let i = 0; i < layout.slots; i++) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const hasPhoto = Boolean(state.photos[i]);
-        const isCurrent = i === state.activeSlotIndex;
-        btn.className = `btn-tap relative w-12 h-14 rounded-xl overflow-hidden border-2 transition-all flex items-center justify-center bg-forest-900/60 ${
-          isCurrent ? 'border-gold-400 scale-105' : hasPhoto ? 'border-cream-50/50' : 'border-cream-50/20'
-        }`;
-
-        if (hasPhoto) {
-          const img = document.createElement('img');
-          img.src = state.photos[i];
-          img.className = 'w-full h-full object-cover';
-          btn.appendChild(img);
-        } else {
-          btn.innerHTML = `<span class="text-xs text-cream-200/50 font-medium">${i + 1}</span>`;
-        }
-
-        // Tap thumbnail to retake just this slot
-        btn.addEventListener('click', () => {
-          if (state.isCapturing) return;
-          state.activeSlotIndex = i;
-          state.retakingSingle = hasPhoto;
-          renderSlotThumbnails();
-          updateProgressUI();
-          showToast(`เลือกช่องที่ ${i + 1} เพื่อถ่ายใหม่`, '🎯');
-        });
-
-        slotThumbnails.appendChild(btn);
-      }
-    }
-
-    function runCountdown(seconds) {
-      return new Promise((resolve) => {
-        countdownOverlay.classList.remove('hidden');
-        let current = seconds;
-
-        function tick() {
-          if (current <= 0) {
-            countdownOverlay.classList.add('hidden');
-            resolve();
-            return;
-          }
-          countdownNumber.textContent = current;
-          countdownNumber.classList.remove('countdown-pop');
-          void countdownNumber.offsetWidth; // trigger reflow
-          countdownNumber.classList.add('countdown-pop');
-          playBeep(660, 0.08, 'sine');
-          current--;
-          setTimeout(tick, 900);
-        }
-        tick();
-      });
-    }
-
-    function captureFrameFromVideo() {
-      const vw = videoEl.videoWidth || 720;
-      const vh = videoEl.videoHeight || 960;
-      const tempCanvas = document.createElement('canvas');
-      tempCanvas.width = vw;
-      tempCanvas.height = vh;
-      const ctx = tempCanvas.getContext('2d');
-
-      if (state.mirrored) {
-        ctx.translate(vw, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.drawImage(videoEl, 0, 0, vw, vh);
-      return tempCanvas.toDataURL('image/jpeg', 0.92);
-    }
-
-    async function handleShutterClick() {
-      if (state.isCapturing) return;
-      if (!state.stream) {
-        showToast('กรุณาเปิดกล้องหรืออัปโหลดรูปแทน', '📷');
-        return;
-      }
-
-      const layout = getCurrentLayout();
-      state.isCapturing = true;
-      await runCountdown(state.timerSeconds);
-
-      triggerFlash();
-      playShutterSound();
-
-      const dataUrl = captureFrameFromVideo();
-      state.photos[state.activeSlotIndex] = dataUrl;
-      state.isCapturing = false;
-
-      if (state.retakingSingle) {
-        state.retakingSingle = false;
-        const firstEmpty = findFirstEmptySlot(layout.slots);
-        if (firstEmpty === -1) {
-          goToStep(3);
-          return;
-        }
-        state.activeSlotIndex = firstEmpty;
-      } else {
-        const nextEmpty = findFirstEmptySlot(layout.slots);
-        if (nextEmpty === -1) {
-          renderSlotThumbnails();
-          setTimeout(() => goToStep(3), 260);
-          return;
-        }
-        state.activeSlotIndex = nextEmpty;
-      }
-
-      renderSlotThumbnails();
-      updateProgressUI();
-    }
-
-    function findFirstEmptySlot(totalSlots) {
-      for (let i = 0; i < totalSlots; i++) {
-        if (!state.photos[i]) return i;
-      }
-      return -1;
-    }
-
-    function handleGalleryFiles(fileList) {
-      if (!fileList || fileList.length === 0) return;
-      const layout = getCurrentLayout();
-      const files = Array.from(fileList).slice(0, layout.slots);
-
-      let loadedCount = 0;
-      files.forEach((file, idx) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const targetSlot = files.length === 1 ? state.activeSlotIndex : idx;
-          state.photos[targetSlot] = e.target.result;
-          loadedCount++;
-          if (loadedCount === files.length) {
-            renderSlotThumbnails();
-            const nextEmpty = findFirstEmptySlot(layout.slots);
-            if (nextEmpty === -1) {
-              showToast('อัปโหลดครบแล้ว! กำลังจัดกรอบ...', '🎄');
-              setTimeout(() => goToStep(3), 300);
-            } else {
-              state.activeSlotIndex = nextEmpty;
-              updateProgressUI();
-              showToast(`เพิ่มรูปแล้ว เหลืออีก ${layout.slots - countFilledSlots(layout.slots)} ช่อง`, '🖼️');
-            }
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-      fileUploadInput.value = '';
-    }
-
-    function countFilledSlots(total) {
-      let c = 0;
-      for (let i = 0; i < total; i++) {
-        if (state.photos[i]) c++;
-      }
-      return c;
-    }
-
-    // =========================================================================
-    // 8. CANVAS RENDERER (CLEAN CHRISTMAS FRAMES & OBJECT-FIT COVER)
+    // 3. HELPER DRAWING FUNCTIONS (CUTE ILLUSTRATED SAMPLES & FRAMES)
     // =========================================================================
     function roundRectPath(ctx, x, y, w, h, r) {
       ctx.beginPath();
@@ -948,358 +472,884 @@
       ctx.closePath();
     }
 
-    function drawImageCover(ctx, img, x, y, w, h) {
-      const imgRatio = img.width / img.height;
-      const boxRatio = w / h;
-      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+    function drawSnowDots(ctx, W, H, count, color = 'rgba(255,255,255,0.85)') {
+      ctx.fillStyle = color;
+      for (let i = 0; i < count; i++) {
+        // Deterministic pseudo-random so frames don't flicker
+        const sx = ((i * 197 + 43) % 100) / 100 * W;
+        const sy = ((i * 313 + 71) % 100) / 100 * H;
+        const sr = (i % 3 === 0) ? 5 : (i % 2 === 0 ? 3.5 : 2.5);
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
 
-      if (imgRatio > boxRatio) {
-        sw = img.height * boxRatio;
+    function drawSnowflake(ctx, x, y, r, color = 'rgba(255,255,255,0.9)') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(2, r * 0.16);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -r);
+        ctx.moveTo(0, -r * 0.6);
+        ctx.lineTo(-r * 0.25, -r * 0.8);
+        ctx.moveTo(0, -r * 0.6);
+        ctx.lineTo(r * 0.25, -r * 0.8);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCuteBow(ctx, cx, cy, size, color = '#C8372D') {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = color;
+      // Ribbon tails
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-size * 0.55, size * 0.95);
+      ctx.lineTo(-size * 0.15, size * 0.72);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(size * 0.55, size * 0.95);
+      ctx.lineTo(size * 0.15, size * 0.72);
+      ctx.closePath();
+      ctx.fill();
+
+      // Left loop
+      ctx.beginPath();
+      ctx.ellipse(-size * 0.55, -size * 0.1, size * 0.55, size * 0.34, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Right loop
+      ctx.beginPath();
+      ctx.ellipse(size * 0.55, -size * 0.1, size * 0.55, size * 0.34, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Center knot
+      ctx.fillStyle = '#A8261E';
+      ctx.beginPath();
+      ctx.arc(0, -size * 0.05, size * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSampleCouple(ctx, cx, cy, scale, pose = 0) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      // Soft pink backdrop
+      ctx.fillStyle = pose % 2 === 0 ? '#E8A8A5' : '#E7C8BF';
+      ctx.fillRect(-160, -160, 320, 320);
+
+      // Girl (left)
+      ctx.save();
+      ctx.translate(-52, 18);
+      // Sweater
+      ctx.fillStyle = '#F5F0E6';
+      ctx.beginPath();
+      ctx.ellipse(0, 74, 58, 52, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Hair back
+      ctx.fillStyle = '#2B2927';
+      ctx.beginPath();
+      ctx.arc(0, -14, 52, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(-52, -14, 104, 48);
+      // Face
+      ctx.fillStyle = '#FFE4CE';
+      ctx.beginPath();
+      ctx.arc(0, -6, 40, 0, Math.PI * 2);
+      ctx.fill();
+      // Bangs
+      ctx.fillStyle = '#2B2927';
+      ctx.beginPath();
+      ctx.arc(0, -18, 42, Math.PI, Math.PI * 2);
+      ctx.fill();
+      // Cheeks
+      ctx.fillStyle = 'rgba(235, 130, 130, 0.55)';
+      ctx.beginPath(); ctx.ellipse(-20, 4, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(20, 4, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+      // Eyes & smile
+      ctx.fillStyle = '#2B2927';
+      if (pose === 1) {
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('> <', 0, 0);
+      } else {
+        ctx.beginPath(); ctx.arc(-14, -6, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(14, -6, 3.8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.strokeStyle = '#2B2927';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 2, 10, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Boy with glasses (right)
+      ctx.save();
+      ctx.translate(48, 8);
+      // Jacket
+      ctx.fillStyle = '#9EA488';
+      ctx.beginPath();
+      ctx.ellipse(0, 82, 62, 54, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Hair
+      ctx.fillStyle = '#2B2927';
+      ctx.beginPath();
+      ctx.arc(0, -18, 50, 0, Math.PI * 2);
+      ctx.fill();
+      // Face
+      ctx.fillStyle = '#FDE1C8';
+      ctx.beginPath();
+      ctx.arc(0, -4, 42, 0, Math.PI * 2);
+      ctx.fill();
+      // Top bangs
+      ctx.fillStyle = '#2B2927';
+      ctx.beginPath();
+      ctx.moveTo(-42, -16);
+      ctx.quadraticCurveTo(-10, -52, 42, -16);
+      ctx.lineTo(35, -34);
+      ctx.lineTo(-35, -34);
+      ctx.closePath();
+      ctx.fill();
+      // Glasses
+      ctx.strokeStyle = '#2B2927';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(-16, -2, 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(16, -2, 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-4, -2); ctx.lineTo(4, -2); ctx.stroke();
+      // Eyes
+      ctx.fillStyle = '#2B2927';
+      ctx.beginPath(); ctx.arc(-16, -2, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(16, -2, 3.2, 0, Math.PI * 2); ctx.fill();
+      // Smile
+      ctx.beginPath();
+      ctx.arc(0, 12, 11, 0.25, Math.PI - 0.25);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawImageCover(ctx, img, x, y, w, h) {
+      const ir = img.width / img.height;
+      const br = w / h;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (ir > br) {
+        sw = img.height * br;
         sx = (img.width - sw) / 2;
       } else {
-        sh = img.width / boxRatio;
+        sh = img.width / br;
         sy = (img.height - sh) / 2;
       }
       ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
     }
 
-    function drawStar(ctx, cx, cy, spikes, outerR, innerR, color) {
-      let rot = (Math.PI / 2) * 3;
-      let step = Math.PI / spikes;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - outerR);
-      for (let i = 0; i < spikes; i++) {
-        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
-        rot += step;
-        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
-        rot += step;
+    function clipSlot(ctx, slot) {
+      if (slot.type === 'circle') {
+        ctx.beginPath();
+        ctx.arc(slot.cx, slot.cy, slot.r, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+      } else {
+        roundRectPath(ctx, slot.x, slot.y, slot.w, slot.h, slot.r || 16);
+        ctx.clip();
       }
-      ctx.lineTo(cx, cy - outerR);
-      ctx.closePath();
-      ctx.fillStyle = color;
-      ctx.fill();
     }
 
-    function drawFrameDecorations(ctx, theme, layout) {
-      const W = layout.width;
-      const H = layout.height;
-
-      ctx.save();
-      if (theme.decor === 'candy-stripe') {
-        // Diagonal festive candy stripe outer border
-        ctx.lineWidth = Math.max(26, W * 0.032);
-        const stripeCanvas = document.createElement('canvas');
-        stripeCanvas.width = 40;
-        stripeCanvas.height = 40;
-        const sctx = stripeCanvas.getContext('2d');
-        sctx.fillStyle = '#fff8f0';
-        sctx.fillRect(0, 0, 40, 40);
-        sctx.strokeStyle = '#c62839';
-        sctx.lineWidth = 14;
-        sctx.beginPath();
-        sctx.moveTo(-10, 40);
-        sctx.lineTo(40, -10);
-        sctx.moveTo(-10, 0);
-        sctx.lineTo(0, -10);
-        sctx.moveTo(30, 50);
-        sctx.lineTo(50, 30);
-        sctx.stroke();
-
-        const pattern = ctx.createPattern(stripeCanvas, 'repeat');
-        ctx.strokeStyle = pattern;
-        ctx.strokeRect(0, 0, W, H);
-      } else {
-        // Subtle inner border frame line
-        ctx.strokeStyle = theme.accent;
-        ctx.globalAlpha = 0.25;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(18, 18, W - 36, H - 36);
-        ctx.globalAlpha = 1;
+    // Draw background layer of each template (before photos)
+    function drawTemplateBackground(ctx, t) {
+      const W = t.width, H = t.height;
+      if (t.id === 'window') {
+        ctx.fillStyle = '#B79C84';
+        ctx.fillRect(0, 0, W, H);
+        // Snowy roof triangle
+        ctx.fillStyle = '#6A8B7A';
+        ctx.fillRect(0, 0, W, 240);
+        ctx.fillStyle = '#F7F9F8';
+        ctx.beginPath();
+        ctx.moveTo(0, 220);
+        ctx.lineTo(W / 2, 18);
+        ctx.lineTo(W, 220);
+        ctx.lineTo(W, 270);
+        ctx.lineTo(W / 2, 85);
+        ctx.lineTo(0, 270);
+        ctx.closePath();
+        ctx.fill();
+        drawSnowDots(ctx, W, H, 26);
+        drawSnowflake(ctx, 90, 80, 20);
+        drawSnowflake(ctx, W - 90, 95, 22);
+      } else if (t.id === 'wreath') {
+        ctx.fillStyle = '#1E5D35';
+        ctx.fillRect(0, 0, W, H);
+        drawSnowDots(ctx, W, H, 45);
+        drawSnowflake(ctx, 95, 360, 24);
+        drawSnowflake(ctx, W - 95, 380, 22);
+        drawSnowflake(ctx, 110, 960, 22);
+        drawSnowflake(ctx, W - 110, 980, 24);
+      } else if (t.id === 'baubles') {
+        ctx.fillStyle = '#8FB0A1';
+        ctx.fillRect(0, 0, W, H);
+        drawSnowDots(ctx, W, H, 38);
+        // Hanging gold strings
+        ctx.strokeStyle = '#E6CE7D';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(250, 0); ctx.lineTo(250, 235); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(650, 0); ctx.lineTo(650, 235); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(250, 565); ctx.lineTo(250, 735); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(650, 565); ctx.lineTo(650, 735); ctx.stroke();
+        drawSnowflake(ctx, 100, 170, 24);
+        drawSnowflake(ctx, W - 110, 620, 26);
+        drawSnowflake(ctx, 450, 650, 22);
+      } else if (t.id === 'santa') {
+        ctx.fillStyle = '#9CBCA8';
+        ctx.fillRect(0, 0, W, H);
+        drawSnowDots(ctx, W, H, 36);
+        drawSnowflake(ctx, 120, 230, 26);
+        drawSnowflake(ctx, W - 120, 320, 24);
+        // Snow ground
+        ctx.fillStyle = '#F7F9F8';
+        ctx.beginPath();
+        ctx.ellipse(W / 2, H - 10, W * 0.72, 130, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (t.id === 'strip') {
+        ctx.fillStyle = '#7A1F2B';
+        ctx.fillRect(0, 0, W, H);
+        drawSnowDots(ctx, W, H, 30, 'rgba(255,244,214,0.65)');
+      } else if (t.id === 'grid') {
+        ctx.fillStyle = '#173E2D';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(240, 199, 110, 0.35)';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(20, 20, W - 40, H - 40);
+      } else if (t.id === 'polaroid') {
+        ctx.fillStyle = '#F7F2E7';
+        ctx.fillRect(0, 0, W, H);
+      } else if (t.id === 'double') {
+        ctx.fillStyle = '#F2D5D3';
+        ctx.fillRect(0, 0, W, H);
+        drawSnowDots(ctx, W, H, 28, 'rgba(255,255,255,0.75)');
       }
+    }
 
-      // Corner subtle holiday icons (NO text, clean & aesthetic)
-      const iconSize = layout.id === 'strip' ? 34 : 48;
-      ctx.font = `${iconSize}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      if (theme.decor === 'stars-holly') {
-        drawStar(ctx, 52, 52, 4, 16, 6, theme.accent);
-        drawStar(ctx, W - 52, 52, 4, 14, 5, theme.accent);
-        drawStar(ctx, W - 54, H - 54, 4, 18, 7, theme.accent);
-        ctx.fillText('🎄', 56, H - 54);
-      } else if (theme.decor === 'snow-bows') {
-        ctx.fillText('❄️', 52, 50);
-        ctx.fillText('🎀', W - 56, 52);
-        ctx.fillText('✨', 52, H - 54);
-        ctx.fillText('❄️', W - 54, H - 54);
-      } else if (theme.decor === 'lights-pine') {
-        // Golden fairy light dots along top & bottom edges
-        for (let x = 60; x < W - 40; x += 72) {
-          ctx.beginPath();
-          ctx.arc(x, 26, 6, 0, Math.PI * 2);
-          ctx.fillStyle = '#f0c76e';
+    // Draw foreground decorative frame layer (over photo edges)
+    function drawTemplateForeground(ctx, t) {
+      const W = t.width, H = t.height;
+      if (t.id === 'window') {
+        // White window sills
+        t.rects.forEach((r) => {
+          ctx.strokeStyle = '#F9F8F4';
+          ctx.lineWidth = 14;
+          roundRectPath(ctx, r.x, r.y, r.w, r.h, r.r);
+          ctx.stroke();
+          ctx.fillStyle = '#F9F8F4';
+          roundRectPath(ctx, r.x - 16, r.y + r.h - 4, r.w + 32, 22, 8);
           ctx.fill();
+        });
+        // Pine & red ornaments at top
+        ctx.fillStyle = '#C94A4A';
+        [330, 450, 570].forEach((cx, i) => {
+          ctx.beginPath(); ctx.arc(cx, 185 + (i === 1 ? -20 : 0), 22, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (t.id === 'wreath') {
+        const cx = 450, cy = 610, r = 300;
+        // Pine wreath leaves around circle
+        for (let i = 0; i < 32; i++) {
+          const ang = (i / 32) * Math.PI * 2;
+          ctx.save();
+          ctx.translate(cx + Math.cos(ang) * (r + 18), cy + Math.sin(ang) * (r + 18));
+          ctx.rotate(ang + Math.PI / 2);
+          ctx.fillStyle = i % 2 === 0 ? '#2C7A47' : '#3C8D54';
           ctx.beginPath();
-          ctx.arc(x, H - 26, 6, 0, Math.PI * 2);
-          ctx.fillStyle = '#f0c76e';
+          ctx.ellipse(0, 0, 26, 56, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        // Holly berries
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2 + 0.3;
+          const bx = cx + Math.cos(ang) * (r + 14);
+          const by = cy + Math.sin(ang) * (r + 14);
+          ctx.fillStyle = '#C8372D';
+          ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(bx + 14, by + 6, 11, 0, Math.PI * 2); ctx.fill();
+        }
+        // Top fairy lights & white baubles
+        ctx.strokeStyle = '#3C8D54';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(0, 50); ctx.quadraticCurveTo(W / 2, 110, W, 50); ctx.stroke();
+        [160, 320, 450, 580, 740].forEach((bx) => {
+          ctx.strokeStyle = '#D9B95B';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(bx, 72); ctx.lineTo(bx, 130); ctx.stroke();
+          ctx.fillStyle = '#F7F5EE';
+          ctx.beginPath(); ctx.arc(bx, 152, 26, 0, Math.PI * 2); ctx.fill();
+        });
+        // Big red bow at bottom
+        drawCuteBow(ctx, cx, cy + r + 32, 95, '#C8372D');
+      } else if (t.id === 'baubles') {
+        const ringColors = ['#E79A9A', '#EBD08A', '#F1C5C5', '#D6999E'];
+        t.rects.forEach((s, i) => {
+          ctx.strokeStyle = ringColors[i % ringColors.length];
+          ctx.lineWidth = 18;
+          ctx.beginPath(); ctx.arc(s.cx, s.cy, s.r, 0, Math.PI * 2); ctx.stroke();
+          // Gold cap
+          ctx.fillStyle = '#E6CE7D';
+          roundRectPath(ctx, s.cx - 28, s.cy - s.r - 30, 56, 30, 8);
+          ctx.fill();
+        });
+      } else if (t.id === 'santa') {
+        const cx = 450, cy = 600, r = 235;
+        // Red gnome/santa hat
+        ctx.fillStyle = '#C95A53';
+        ctx.beginPath();
+        ctx.moveTo(cx - 245, cy - 80);
+        ctx.quadraticCurveTo(cx, 60, cx + 245, cy - 80);
+        ctx.closePath();
+        ctx.fill();
+        // Red body coat
+        roundRectPath(ctx, cx - 220, cy + 165, 440, 340, 80);
+        ctx.fill();
+        // White fluffy beard around bottom of circle
+        ctx.fillStyle = '#FBFBF9';
+        for (let i = -3; i <= 3; i++) {
+          ctx.beginPath();
+          ctx.arc(cx + i * 62, cy + 205 + (3 - Math.abs(i)) * 18, 72, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.fillText('⭐', W - 54, H - 56);
-        ctx.fillText('🎁', 54, H - 56);
-      } else if (theme.decor === 'sparkle') {
-        drawStar(ctx, 56, H - 56, 4, 14, 4, '#d4af37');
-        drawStar(ctx, 88, H - 72, 4, 8, 2.5, '#d4af37');
-        drawStar(ctx, W - 56, 52, 4, 12, 3.5, '#d4af37');
-        ctx.fillText('🎅', W - 58, H - 56);
-      } else if (theme.decor === 'candy-stripe') {
-        ctx.fillText('🎅', 58, 56);
-        ctx.fillText('🎁', W - 58, 56);
-        ctx.fillText('🍬', 58, H - 58);
-        ctx.fillText('🔔', W - 58, H - 58);
+        // Small cute green tree on corner
+        ctx.fillStyle = '#538E6B';
+        ctx.beginPath(); ctx.moveTo(W - 120, H - 240); ctx.lineTo(W - 210, H - 70); ctx.lineTo(W - 30, H - 70); ctx.closePath(); ctx.fill();
+      } else if (t.id === 'strip') {
+        ctx.font = '32px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('❄️', 46, 36);
+        ctx.fillText('✨', W - 46, 36);
+        ctx.fillText('🎄', 46, H - 36);
+        ctx.fillText('⭐', W - 46, H - 36);
+      } else if (t.id === 'grid') {
+        ctx.font = '46px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✨', 58, H - 46);
+        ctx.fillText('🎄', W - 58, H - 46);
+      } else if (t.id === 'polaroid') {
+        drawCuteBow(ctx, W / 2, H - 140, 62, '#C8372D');
+      } else if (t.id === 'double') {
+        ctx.font = '46px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🍬', 56, 54);
+        ctx.fillText('⭐', W - 56, 54);
+        ctx.fillText('🎁', 56, H - 46);
+        ctx.fillText('❄️', W - 56, H - 46);
       }
-
-      // Polaroid bottom extra clean ornament centered
-      if (layout.id === 'polaroid') {
-        ctx.font = '56px sans-serif';
-        const centerIcon =
-          theme.decor === 'candy-stripe' ? '🎄✨🎁' :
-          theme.decor === 'snow-bows' ? '🎀❄️' :
-          theme.decor === 'lights-pine' ? '🎄' : '✨';
-        ctx.fillText(centerIcon, W / 2, H - 135);
-      }
-
-      ctx.restore();
     }
 
-    function loadImage(src) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = src;
-      });
-    }
+    // Render either a sample preview (for carousel) or real captured photos
+    async function renderTemplateToCanvas(canvas, t, photoUrls = null, filterCss = 'none') {
+      canvas.width = t.width;
+      canvas.height = t.height;
+      const ctx = canvas.getContext('2d');
 
-    async function renderFinalCanvas() {
-      const layout = getCurrentLayout();
-      const theme = FRAME_THEMES.find((t) => t.id === state.frameId) || FRAME_THEMES[0];
-      const filterObj = FILTERS.find((f) => f.id === state.filterId) || FILTERS[0];
+      drawTemplateBackground(ctx, t);
 
-      exportCanvas.width = layout.width;
-      exportCanvas.height = layout.height;
-      const ctx = exportCanvas.getContext('2d');
-
-      // 1. Background fill
-      ctx.fillStyle = theme.bg;
-      ctx.fillRect(0, 0, layout.width, layout.height);
-
-      // 2. Draw photos into each slot
-      for (let i = 0; i < layout.slots; i++) {
-        const r = layout.rects[i];
+      for (let i = 0; i < t.slots; i++) {
+        const s = t.rects[i];
         ctx.save();
-        roundRectPath(ctx, r.x, r.y, r.w, r.h, layout.radius);
-        ctx.clip();
+        clipSlot(ctx, s);
 
-        if (state.photos[i]) {
+        if (photoUrls && photoUrls[i]) {
           try {
-            const img = await loadImage(state.photos[i]);
-            ctx.filter = filterObj.css;
-            drawImageCover(ctx, img, r.x, r.y, r.w, r.h);
+            const img = await new Promise((res, rej) => {
+              const im = new Image();
+              im.onload = () => res(im);
+              im.onerror = rej;
+              im.src = photoUrls[i];
+            });
+            ctx.filter = filterCss;
+            if (s.type === 'circle') {
+              drawImageCover(ctx, img, s.cx - s.r, s.cy - s.r, s.r * 2, s.r * 2);
+            } else {
+              drawImageCover(ctx, img, s.x, s.y, s.w, s.h);
+            }
             ctx.filter = 'none';
           } catch (e) {
             ctx.fillStyle = '#ddd';
-            ctx.fillRect(r.x, r.y, r.w, r.h);
+            ctx.fillRect(0, 0, t.width, t.height);
           }
         } else {
-          ctx.fillStyle = 'rgba(0,0,0,0.08)';
-          ctx.fillRect(r.x, r.y, r.w, r.h);
+          // Cute sample couple illustration for carousel card
+          if (s.type === 'circle') {
+            drawSampleCouple(ctx, s.cx, s.cy, (s.r * 2) / 280, i);
+          } else {
+            drawSampleCouple(ctx, s.x + s.w / 2, s.y + s.h / 2, Math.max(s.w, s.h) / 310, i);
+          }
         }
-        ctx.restore();
-
-        // Crisp subtle outline around each photo slot
-        ctx.save();
-        roundRectPath(ctx, r.x, r.y, r.w, r.h, layout.radius);
-        ctx.strokeStyle = theme.border;
-        ctx.lineWidth = 3;
-        ctx.stroke();
         ctx.restore();
       }
 
-      // 3. Festive border & corner decorations (no text)
-      drawFrameDecorations(ctx, theme, layout);
-
-      // Update preview image so mobile users can also long-press to save
-      resultPreviewImg.src = exportCanvas.toDataURL('image/png');
+      drawTemplateForeground(ctx, t);
     }
 
     // =========================================================================
-    // 9. UI CONTROLS & DYNAMIC PILLS
+    // 4. CAROUSEL UI (SCREEN 1)
     // =========================================================================
-    function renderFilterBar(containerId) {
-      const container = document.getElementById(containerId);
-      container.innerHTML = '';
+    const carouselViewport = document.getElementById('carousel-viewport');
+    const cardElements = [];
+
+    function initCarousel() {
+      carouselViewport.innerHTML = '';
+      TEMPLATES.forEach((t, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'carousel-card absolute rounded-2xl overflow-hidden bg-white p-1 border border-softBorder/80 focus:outline-none';
+        card.style.width = 'clamp(220px, 56vw, 275px)';
+        card.style.aspectRatio = '900 / 1260';
+
+        const cnv = document.createElement('canvas');
+        cnv.className = 'w-full h-full object-contain rounded-xl block';
+        renderTemplateToCanvas(cnv, t, null, 'none');
+        card.appendChild(cnv);
+
+        card.addEventListener('click', () => {
+          if (idx !== state.activeIndex) {
+            state.activeIndex = idx;
+            updateCarouselPositions();
+          }
+        });
+
+        carouselViewport.appendChild(card);
+        cardElements.push(card);
+      });
+
+      updateCarouselPositions();
+      bindSwipeCarousel();
+    }
+
+    function updateCarouselPositions() {
+      const N = TEMPLATES.length;
+      const spread = Math.min(window.innerWidth * 0.62, 290);
+
+      cardElements.forEach((card, idx) => {
+        let diff = idx - state.activeIndex;
+        // Wrap circularly so left/right cards always appear cleanly
+        if (diff > N / 2) diff -= N;
+        if (diff < -N / 2) diff += N;
+
+        card.classList.remove('is-active', 'is-side', 'is-far');
+        if (diff === 0) {
+          card.classList.add('is-active');
+          card.style.transform = `translateX(0px) scale(1)`;
+          card.style.opacity = '1';
+          card.style.pointerEvents = 'auto';
+        } else if (Math.abs(diff) === 1) {
+          card.classList.add('is-side');
+          card.style.transform = `translateX(${diff * spread}px) scale(0.84)`;
+          card.style.opacity = '0.62';
+          card.style.pointerEvents = 'auto';
+        } else if (Math.abs(diff) === 2) {
+          card.classList.add('is-far');
+          card.style.transform = `translateX(${diff * spread * 0.92}px) scale(0.72)`;
+          card.style.opacity = '0.32';
+          card.style.pointerEvents = 'none';
+        } else {
+          card.style.transform = `translateX(${diff * spread}px) scale(0.65)`;
+          card.style.opacity = '0';
+          card.style.pointerEvents = 'none';
+        }
+      });
+
+      const active = getTemplate();
+      document.getElementById('active-template-name').textContent = active.name;
+      document.getElementById('active-template-meta').textContent = `${active.slots} รูป · ${state.activeIndex + 1}/${N}`;
+    }
+
+    function shiftCarousel(delta) {
+      state.activeIndex = (state.activeIndex + delta + TEMPLATES.length) % TEMPLATES.length;
+      updateCarouselPositions();
+    }
+
+    function bindSwipeCarousel() {
+      let startX = 0;
+      let isDown = false;
+      carouselViewport.addEventListener('pointerdown', (e) => {
+        isDown = true;
+        startX = e.clientX;
+      });
+      carouselViewport.addEventListener('pointerup', (e) => {
+        if (!isDown) return;
+        isDown = false;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 40) {
+          shiftCarousel(dx < 0 ? 1 : -1);
+        }
+      });
+      window.addEventListener('resize', updateCarouselPositions);
+    }
+
+    // =========================================================================
+    // 5. SCREEN SWITCHING & TOAST
+    // =========================================================================
+    const screenSelect = document.getElementById('screen-select');
+    const screenCamera = document.getElementById('screen-camera');
+    const screenResult = document.getElementById('screen-result');
+    let toastTimer = null;
+
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2200);
+    }
+
+    function showScreen(name) {
+      screenSelect.classList.toggle('hidden', name !== 'select');
+      screenCamera.classList.toggle('hidden', name !== 'camera');
+      screenResult.classList.toggle('hidden', name !== 'result');
+
+      if (name === 'camera') {
+        const t = getTemplate();
+        document.getElementById('cam-template-title').textContent = t.name;
+        const guideShape = document.getElementById('guide-shape');
+        if (t.guide === 'circle') {
+          guideShape.className = 'w-60 h-60 rounded-full border-2 border-dashed border-white/50';
+        } else {
+          guideShape.className = 'w-64 h-44 rounded-2xl border-2 border-dashed border-white/45';
+        }
+        renderCamSlots();
+        updateShotCounter();
+        startCamera();
+      } else {
+        stopCamera();
+      }
+
+      if (name === 'result') {
+        renderResultPreview();
+        renderResultTemplateStrip();
+      }
+    }
+
+    // =========================================================================
+    // 6. CAMERA, COUNTDOWN, FLASH & SOUND
+    // =========================================================================
+    const videoEl = document.getElementById('video-el');
+    const cameraError = document.getElementById('camera-error');
+    const flashOverlay = document.getElementById('flash-overlay');
+
+    async function startCamera() {
+      stopCamera();
+      cameraError.classList.add('hidden');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        cameraError.classList.remove('hidden');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false,
+        });
+        state.stream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        applyVideoStyle();
+      } catch (err) {
+        cameraError.classList.remove('hidden');
+      }
+    }
+
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach((tr) => tr.stop());
+        state.stream = null;
+      }
+    }
+
+    function applyVideoStyle() {
+      videoEl.classList.toggle('mirrored', state.mirrored);
+      const f = FILTERS.find((x) => x.id === state.filterId) || FILTERS[0];
+      videoEl.style.filter = f.css;
+    }
+
+    function playBeep(freq = 760, dur = 0.08) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.11, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function triggerFlash() {
+      flashOverlay.classList.add('active');
+      requestAnimationFrame(() => setTimeout(() => flashOverlay.classList.remove('active'), 80));
+    }
+
+    function updateShotCounter() {
+      const t = getTemplate();
+      document.getElementById('cam-shot-counter').textContent = `ช็อตที่ ${Math.min(state.slotCursor + 1, t.slots)} / ${t.slots}`;
+    }
+
+    function renderCamSlots() {
+      const t = getTemplate();
+      const wrap = document.getElementById('cam-slots');
+      wrap.innerHTML = '';
+      for (let i = 0; i < t.slots; i++) {
+        const box = document.createElement('button');
+        box.type = 'button';
+        const filled = Boolean(state.photos[i]);
+        box.className = `w-11 h-12 rounded-xl overflow-hidden border-2 flex items-center justify-center bg-white/10 ${
+          i === state.slotCursor ? 'border-white scale-105' : filled ? 'border-white/50' : 'border-white/20'
+        }`;
+        if (filled) {
+          box.innerHTML = `<img src="${state.photos[i]}" class="w-full h-full object-cover" />`;
+        } else {
+          box.innerHTML = `<span class="text-xs text-white/60">${i + 1}</span>`;
+        }
+        box.addEventListener('click', () => {
+          if (state.isCapturing) return;
+          state.slotCursor = i;
+          renderCamSlots();
+          updateShotCounter();
+        });
+        wrap.appendChild(box);
+      }
+    }
+
+    function renderFilters() {
+      const wrap = document.getElementById('cam-filters');
+      wrap.innerHTML = '';
       FILTERS.forEach((f) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        const active = state.filterId === f.id;
-        btn.className = `btn-tap shrink-0 px-3.5 py-2 rounded-full text-xs font-medium transition-all border ${
-          active
-            ? 'bg-gold-400 text-forest-900 border-gold-400 shadow-md'
-            : 'bg-white/10 text-cream-50 border-white/15'
+        const active = f.id === state.filterId;
+        btn.className = `btn-tap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
+          active ? 'bg-white text-ink border-white' : 'bg-white/10 text-white border-white/15'
         }`;
         btn.textContent = f.label;
         btn.addEventListener('click', () => {
           state.filterId = f.id;
-          applyMirrorAndFilterToVideo();
-          renderFilterBar('camera-filter-bar');
-          renderFilterBar('result-filter-bar');
-          if (state.step === 3) renderFinalCanvas();
+          applyVideoStyle();
+          renderFilters();
         });
-        container.appendChild(btn);
+        wrap.appendChild(btn);
       });
     }
 
-    function renderFrameThemeBar() {
-      const container = document.getElementById('frame-theme-bar');
-      container.innerHTML = '';
-      FRAME_THEMES.forEach((t) => {
+    function runCountdown() {
+      return new Promise((resolve) => {
+        const box = document.getElementById('countdown-box');
+        const txt = document.getElementById('countdown-text');
+        box.classList.remove('hidden');
+        let n = 3;
+        function tick() {
+          if (n <= 0) {
+            box.classList.add('hidden');
+            resolve();
+            return;
+          }
+          txt.textContent = n;
+          txt.classList.remove('countdown-pop');
+          void txt.offsetWidth;
+          txt.classList.add('countdown-pop');
+          playBeep(660, 0.08);
+          n--;
+          setTimeout(tick, 900);
+        }
+        tick();
+      });
+    }
+
+    function captureSnapshot() {
+      const vw = videoEl.videoWidth || 720;
+      const vh = videoEl.videoHeight || 960;
+      const c = document.createElement('canvas');
+      c.width = vw; c.height = vh;
+      const ctx = c.getContext('2d');
+      if (state.mirrored) {
+        ctx.translate(vw, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(videoEl, 0, 0, vw, vh);
+      return c.toDataURL('image/jpeg', 0.92);
+    }
+
+    async function handleShutter() {
+      if (state.isCapturing) return;
+      if (!state.stream) {
+        showToast('กรุณาเปิดกล้องหรืออัปโหลดรูปแทน', '📷');
+        return;
+      }
+      const t = getTemplate();
+      state.isCapturing = true;
+      await runCountdown();
+      triggerFlash();
+      playBeep(1180, 0.06);
+
+      state.photos[state.slotCursor] = captureSnapshot();
+      state.isCapturing = false;
+      renderCamSlots();
+
+      // Move to next empty slot
+      const nextEmpty = Array.from({ length: t.slots }, (_, i) => i).find((i) => !state.photos[i]);
+      if (nextEmpty === undefined) {
+        setTimeout(() => showScreen('result'), 280);
+      } else {
+        state.slotCursor = nextEmpty;
+        updateShotCounter();
+      }
+    }
+
+    function handleGalleryUpload(files) {
+      if (!files || !files.length) return;
+      const t = getTemplate();
+      const list = Array.from(files).slice(0, t.slots);
+      let done = 0;
+      list.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const target = list.length === 1 ? state.slotCursor : idx;
+          state.photos[target] = e.target.result;
+          done++;
+          if (done === list.length) {
+            renderCamSlots();
+            const nextEmpty = Array.from({ length: t.slots }, (_, i) => i).find((i) => !state.photos[i]);
+            if (nextEmpty === undefined) {
+              showScreen('result');
+            } else {
+              state.slotCursor = nextEmpty;
+              updateShotCounter();
+            }
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('gallery-input').value = '';
+    }
+
+    // =========================================================================
+    // 7. RESULT & EXPORT
+    // =========================================================================
+    async function renderResultPreview() {
+      const t = getTemplate();
+      const f = FILTERS.find((x) => x.id === state.filterId) || FILTERS[0];
+      const exportCanvas = document.getElementById('export-canvas');
+      await renderTemplateToCanvas(exportCanvas, t, state.photos, f.css);
+      document.getElementById('result-img').src = exportCanvas.toDataURL('image/png');
+    }
+
+    function renderResultTemplateStrip() {
+      const wrap = document.getElementById('result-template-strip');
+      wrap.innerHTML = '';
+      TEMPLATES.forEach((t, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        const active = state.frameId === t.id;
-        btn.className = `btn-tap shrink-0 px-3 py-2 rounded-full text-xs font-medium flex items-center gap-2 transition-all border ${
-          active
-            ? 'bg-cream-50 text-forest-900 border-gold-400 shadow-md'
-            : 'bg-white/10 text-cream-50 border-white/15'
+        const active = idx === state.activeIndex;
+        btn.className = `btn-tap shrink-0 px-3.5 py-2 rounded-full text-xs font-medium border transition ${
+          active ? 'bg-ink text-white border-ink' : 'bg-creamBg text-ink border-softBorder'
         }`;
-        btn.innerHTML = `
-          <span class="w-4 h-4 rounded-full border border-black/20 shrink-0" style="background: ${t.swatch};"></span>
-          <span>${t.label}</span>
-        `;
+        btn.textContent = t.name;
         btn.addEventListener('click', () => {
-          state.frameId = t.id;
-          renderFrameThemeBar();
-          renderFinalCanvas();
+          state.activeIndex = idx;
+          renderResultTemplateStrip();
+          renderResultPreview();
         });
-        container.appendChild(btn);
+        wrap.appendChild(btn);
       });
     }
 
-    // Export PNG Download
-    function downloadPng() {
-      const dataUrl = exportCanvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      link.download = `christmas-photobooth-${state.layoutId}.png`;
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast('กำลังดาวน์โหลดรูปภาพ...', '💾');
+    function savePng() {
+      const exportCanvas = document.getElementById('export-canvas');
+      const a = document.createElement('a');
+      a.download = `xmas-booth-${getTemplate().id}.png`;
+      a.href = exportCanvas.toDataURL('image/png');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('บันทึกรูปภาพเรียบร้อย!', '💾');
     }
 
-    // Share / Save to Album via Web Share API
     async function shareImage() {
+      const exportCanvas = document.getElementById('export-canvas');
       try {
-        const blob = await new Promise((resolve) => exportCanvas.toBlob(resolve, 'image/png'));
-        const file = new File([blob], `christmas-photobooth-${state.layoutId}.png`, { type: 'image/png' });
-
+        const blob = await new Promise((res) => exportCanvas.toBlob(res, 'image/png'));
+        const file = new File([blob], `xmas-booth-${getTemplate().id}.png`, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: 'Christmas Photobooth',
-          });
+          await navigator.share({ files: [file], title: 'Christmas Photobooth' });
           return;
         }
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
       }
-      // Fallback if Web Share API with files is unsupported
-      downloadPng();
-      showToast('กดค้างที่รูปภาพเพื่อบันทึกลงอัลบั้มได้เช่นกัน', '📲');
+      savePng();
     }
 
     // =========================================================================
-    // 10. EVENT BINDINGS
+    // 8. INIT & EVENTS
     // =========================================================================
-    function bindEvents() {
-      // Layout card selection
-      document.querySelectorAll('.layout-card').forEach((card) => {
-        card.addEventListener('click', () => {
-          state.layoutId = card.dataset.layout;
-          document.querySelectorAll('.layout-card').forEach((c) => {
-            const isSel = c === card;
-            c.classList.toggle('border-gold-400', isSel);
-            c.classList.toggle('bg-forest-700/50', isSel);
-            c.classList.toggle('shadow-lg', isSel);
-            c.classList.toggle('border-transparent', !isSel);
-          });
-        });
-      });
+    window.addEventListener('DOMContentLoaded', () => {
+      initCarousel();
+      renderFilters();
 
-      document.getElementById('btn-go-camera').addEventListener('click', () => {
+      document.getElementById('btn-carousel-prev').addEventListener('click', () => shiftCarousel(-1));
+      document.getElementById('btn-carousel-next').addEventListener('click', () => shiftCarousel(1));
+      document.getElementById('btn-header-info').addEventListener('click', () => showToast('ปัดซ้าย-ขวาเพื่อเลือกแบบที่ชอบได้เลย', '🎄'));
+
+      const goCamera = () => {
         state.photos = [];
-        state.activeSlotIndex = 0;
-        state.retakingSingle = false;
-        goToStep(2);
-      });
+        state.slotCursor = 0;
+        showScreen('camera');
+      };
+      document.getElementById('btn-start-shoot').addEventListener('click', goCamera);
+      document.getElementById('btn-skip-camera').addEventListener('click', goCamera);
 
-      document.getElementById('btn-back-layout').addEventListener('click', () => goToStep(1));
-      document.getElementById('btn-back-camera').addEventListener('click', () => {
-        state.activeSlotIndex = 0;
-        state.retakingSingle = false;
-        goToStep(2);
-      });
-
-      document.getElementById('btn-timer-toggle').addEventListener('click', () => {
-        state.timerSeconds = state.timerSeconds === 3 ? 5 : 3;
-        document.getElementById('timer-label').textContent = `${state.timerSeconds} วิ`;
-        showToast(`ตั้งเวลานับถอยหลัง ${state.timerSeconds} วินาที`, '⏱️');
-      });
-
-      document.getElementById('btn-sound-toggle').addEventListener('click', (e) => {
-        state.soundEnabled = !state.soundEnabled;
-        e.currentTarget.textContent = state.soundEnabled ? '🔊' : '🔇';
-        showToast(state.soundEnabled ? 'เปิดเสียงชัตเตอร์แล้ว' : 'ปิดเสียงชัตเตอร์แล้ว', state.soundEnabled ? '🔊' : '🔇');
-      });
-
-      document.getElementById('btn-mirror-toggle').addEventListener('click', () => {
+      document.getElementById('btn-cam-to-select').addEventListener('click', () => showScreen('select'));
+      document.getElementById('btn-mirror').addEventListener('click', () => {
         state.mirrored = !state.mirrored;
-        applyMirrorAndFilterToVideo();
+        applyVideoStyle();
       });
-
-      document.getElementById('btn-switch-camera').addEventListener('click', () => {
+      document.getElementById('btn-flip-cam').addEventListener('click', () => {
         state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
         state.mirrored = state.facingMode === 'user';
         startCamera();
       });
-
-      document.getElementById('btn-retry-camera').addEventListener('click', startCamera);
-      document.getElementById('btn-error-upload').addEventListener('click', () => fileUploadInput.click());
-      document.getElementById('btn-upload-gallery').addEventListener('click', () => fileUploadInput.click());
-      fileUploadInput.addEventListener('change', (e) => handleGalleryFiles(e.target.files));
-
-      document.getElementById('btn-shutter').addEventListener('click', handleShutterClick);
-
-      document.getElementById('btn-finish-or-reset').addEventListener('click', () => {
+      document.getElementById('btn-retry-cam').addEventListener('click', startCamera);
+      document.getElementById('btn-err-upload').addEventListener('click', () => document.getElementById('gallery-input').click());
+      document.getElementById('btn-upload').addEventListener('click', () => document.getElementById('gallery-input').click());
+      document.getElementById('gallery-input').addEventListener('change', (e) => handleGalleryUpload(e.target.files));
+      document.getElementById('btn-shutter').addEventListener('click', handleShutter);
+      document.getElementById('btn-reset-shots').addEventListener('click', () => {
         state.photos = [];
-        state.activeSlotIndex = 0;
-        state.retakingSingle = false;
-        renderSlotThumbnails();
-        updateProgressUI();
-        showToast('รีเซ็ตรูปทั้งหมดแล้ว', '↻');
+        state.slotCursor = 0;
+        renderCamSlots();
+        updateShotCounter();
+        showToast('รีเซ็ตรูปแล้ว', '↻');
       });
 
-      document.getElementById('btn-download').addEventListener('click', downloadPng);
+      document.getElementById('btn-res-to-select').addEventListener('click', () => showScreen('select'));
+      document.getElementById('btn-res-retake').addEventListener('click', goCamera);
+      document.getElementById('btn-save-png').addEventListener('click', savePng);
       document.getElementById('btn-share').addEventListener('click', shareImage);
-    }
-
-    // Initialize App
-    window.addEventListener('DOMContentLoaded', () => {
-      initSnow();
-      renderFilterBar('camera-filter-bar');
-      renderFilterBar('result-filter-bar');
-      renderFrameThemeBar();
-      bindEvents();
     });
   </script>
 </body>
