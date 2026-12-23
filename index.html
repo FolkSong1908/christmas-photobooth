@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Photobooth - เลือกแบบ</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -44,6 +44,22 @@
       min-height: 100dvh;
       overflow-x: hidden;
       touch-action: manipulation;
+      overscroll-behavior-y: contain;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button, input { font: inherit; }
+    button { touch-action: manipulation; }
+    .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+    .safe-top { padding-top: max(.75rem, env(safe-area-inset-top)); }
+    video { -webkit-transform: translateZ(0); }
+    @media (max-width: 380px) {
+      .carousel-card { flex-basis: 190px; }
+      #view-camera { padding-left: 12px; padding-right: 12px; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      #view-camera { max-width: 760px; }
+      #camera-stage { max-height: 52dvh; }
     }
 
     /* Hide scrollbars cleanly */
@@ -221,7 +237,7 @@
   <!-- ============================================================ -->
   <!-- VIEW 2: CAMERA & CAPTURE -->
   <!-- ============================================================ -->
-  <div id="view-camera" class="hidden flex-1 flex flex-col max-w-md w-full mx-auto px-4 pb-6 pt-3 gap-3">
+  <div id="view-camera" class="hidden flex-1 flex flex-col max-w-md w-full mx-auto px-4 pb-6 pt-3 gap-3 safe-bottom">
     <!-- Top bar -->
     <div class="flex items-center justify-between">
       <button id="btn-back-picker" type="button" class="btn-tap px-3.5 py-2 rounded-full border border-line bg-white text-xs font-medium text-ink flex items-center gap-1 shadow-sm">
@@ -239,7 +255,7 @@
     </div>
 
     <!-- Camera Preview -->
-    <div class="relative w-full aspect-[3/4] max-h-[54dvh] rounded-3xl overflow-hidden bg-neutral-900 shadow-xl flex items-center justify-center">
+    <div id="camera-stage" class="relative w-full aspect-[3/4] max-h-[54dvh] rounded-3xl overflow-hidden bg-neutral-900 shadow-xl flex items-center justify-center">
       <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover mirrored"></video>
 
       <!-- Camera fallback box -->
@@ -271,8 +287,27 @@
       </div>
     </div>
 
-    <!-- Shot thumbnails -->
+    <!-- Capture options -->
+    <div class="grid grid-cols-2 gap-2">
+      <div class="rounded-2xl border border-line bg-white p-2.5">
+        <div class="text-[11px] text-muted mb-1.5">รูปแบบการถ่าย</div>
+        <div class="grid grid-cols-2 gap-1">
+          <button id="btn-mode-manual" type="button" aria-pressed="true" class="btn-tap rounded-xl px-2 py-2 text-xs bg-ink text-white">ถ่ายทีละรูป</button>
+          <button id="btn-mode-auto" type="button" aria-pressed="false" class="btn-tap rounded-xl px-2 py-2 text-xs border border-line text-ink">ถ่ายอัตโนมัติ</button>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-line bg-white p-2.5">
+        <div class="text-[11px] text-muted mb-1.5">นับถอยหลังก่อนถ่าย</div>
+        <div class="grid grid-cols-2 gap-1">
+          <button id="btn-countdown-on" type="button" aria-pressed="true" class="btn-tap rounded-xl px-2 py-2 text-xs bg-ink text-white">เปิด</button>
+          <button id="btn-countdown-off" type="button" aria-pressed="false" class="btn-tap rounded-xl px-2 py-2 text-xs border border-line text-ink">ปิด</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shot thumbnails: tap a slot to retake that photo -->
     <div id="slot-thumbs" class="flex items-center justify-center gap-2"></div>
+    <p class="text-center text-[10px] text-muted -mt-2">แตะช่องรูปเพื่อเลือกช่องที่ต้องการถ่ายใหม่</p>
 
     <!-- Filters -->
     <div id="filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
@@ -326,7 +361,10 @@
         </button>
       </div>
       <p class="text-center text-[11px] text-muted">
-        บน iPhone (Safari) สามารถ<b>กดค้างที่รูปภาพ</b>เพื่อบันทึกลงอัลบั้มได้เลย
+        ภาพประมวลผลภายในอุปกรณ์เท่านั้น ไม่มีการอัปโหลดหรือจัดเก็บบนเซิร์ฟเวอร์
+      </p>
+      <p class="text-center text-[11px] text-muted">
+        iPhone: กดแชร์แล้วเลือก “บันทึกภาพ” หรือกดค้างที่ภาพ · Android: ดาวน์โหลด PNG
       </p>
     </div>
   </div>
@@ -1142,7 +1180,13 @@
       soundOn: true,
       stream: null,
       isCapturing: false,
+      captureMode: 'manual', // manual = กดถ่ายทีละภาพ, auto = ถ่ายช่องที่ยังว่างต่อเนื่อง
+      countdownEnabled: true,
+      cancelCapture: false,
+      cameraRequestId: 0,
     };
+
+    let countdownTimer = null;
 
     const viewPicker = document.getElementById('view-picker');
     const viewCamera = document.getElementById('view-camera');
@@ -1231,17 +1275,18 @@
         startCamera();
         renderSlotThumbs();
         updateShotProgress();
+        syncCaptureOptions();
       } else {
+        cancelPendingCapture();
         stopCamera();
       }
 
-      if (name === 'result') {
-        renderFinalResult();
-      }
+      if (name === 'result') renderFinalResult();
     }
 
     async function startCamera() {
       stopCamera();
+      const requestId = ++state.cameraRequestId;
       camError.classList.add('hidden');
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         camError.classList.remove('hidden');
@@ -1249,23 +1294,49 @@
       }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1280 }, height: { ideal: 960 } },
           audio: false,
+          video: {
+            facingMode: { ideal: state.facingMode },
+            width: { ideal: 1920 },
+            height: { ideal: 1440 },
+          },
         });
+
+        // Ignore and release a stale request (e.g. user flipped camera quickly).
+        if (requestId !== state.cameraRequestId || viewCamera.classList.contains('hidden')) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+
         state.stream = stream;
         videoEl.srcObject = stream;
         await videoEl.play();
-        applyVideoStyle();
+        if (requestId === state.cameraRequestId) applyVideoStyle();
       } catch (e) {
-        camError.classList.remove('hidden');
+        if (requestId === state.cameraRequestId) {
+          camError.classList.remove('hidden');
+          showToast('เปิดกล้องไม่สำเร็จ กรุณาตรวจสอบสิทธิ์การใช้กล้อง');
+        }
       }
     }
 
     function stopCamera() {
+      state.cameraRequestId++;
       if (state.stream) {
-        state.stream.getTracks().forEach((t) => t.stop());
+        state.stream.getTracks().forEach((track) => track.stop());
         state.stream = null;
       }
+      if (videoEl.srcObject) videoEl.srcObject = null;
+    }
+
+    function cancelPendingCapture() {
+      state.cancelCapture = true;
+      if (countdownTimer !== null) {
+        clearTimeout(countdownTimer);
+        countdownTimer = null;
+      }
+      const overlay = document.getElementById('countdown-overlay');
+      if (overlay) overlay.classList.add('hidden');
     }
 
     function applyVideoStyle() {
@@ -1286,14 +1357,22 @@
       for (let i = 0; i < f.shots; i++) {
         const btn = document.createElement('button');
         btn.type = 'button';
+        btn.setAttribute('aria-label', state.photos[i] ? `เลือกภาพที่ ${i + 1} เพื่อถ่ายใหม่` : `เลือกช่องภาพที่ ${i + 1}`);
+        btn.setAttribute('aria-pressed', String(i === state.activeSlot));
         const active = i === state.activeSlot;
         btn.className = `btn-tap w-11 h-14 rounded-lg overflow-hidden border-2 flex items-center justify-center bg-white ${
           active ? 'border-ink scale-105' : 'border-line'
         }`;
         if (state.photos[i]) {
           const img = document.createElement('img');
-          img.src = state.photos[i].src;
+          const photo = state.photos[i];
+          // Captured frames are kept as full-resolution canvases; create a small
+          // thumbnail URL only for the slot preview.
+          img.src = photo instanceof HTMLCanvasElement
+            ? photo.toDataURL('image/jpeg', 0.78)
+            : photo.src;
           img.className = 'w-full h-full object-cover';
+          img.alt = `ภาพตัวอย่างช่องที่ ${i + 1}`;
           btn.appendChild(img);
         } else {
           btn.innerHTML = `<span class="text-xs text-muted">${i + 1}</span>`;
@@ -1328,27 +1407,75 @@
     }
 
     function runCountdown() {
+      if (!state.countdownEnabled) return Promise.resolve(true);
+
       return new Promise((resolve) => {
-        const ov = document.getElementById('countdown-overlay');
-        const num = document.getElementById('countdown-num');
-        ov.classList.remove('hidden');
-        let c = 3;
-        function tick() {
-          if (c <= 0) {
-            ov.classList.add('hidden');
-            resolve();
-            return;
-          }
-          num.textContent = c;
-          num.classList.remove('countdown-pop');
-          void num.offsetWidth;
-          num.classList.add('countdown-pop');
+        const overlay = document.getElementById('countdown-overlay');
+        const number = document.getElementById('countdown-num');
+        let count = 3;
+        let settled = false;
+
+        const finish = (result) => {
+          if (settled) return;
+          settled = true;
+          if (countdownTimer !== null) clearTimeout(countdownTimer);
+          countdownTimer = null;
+          overlay.classList.add('hidden');
+          resolve(result);
+        };
+
+        const tick = () => {
+          if (state.cancelCapture) return finish(false);
+          if (count <= 0) return finish(true);
+
+          number.textContent = count;
+          number.classList.remove('countdown-pop');
+          void number.offsetWidth;
+          number.classList.add('countdown-pop');
           playBeep(660, 0.08);
-          c--;
-          setTimeout(tick, 900);
-        }
+          count -= 1;
+          countdownTimer = setTimeout(tick, 900);
+        };
+
+        overlay.classList.remove('hidden');
         tick();
       });
+    }
+
+    async function captureOne(slot) {
+      if (!state.stream || !videoEl.videoWidth || !videoEl.videoHeight) {
+        showToast('กล้องยังไม่พร้อม กรุณารอสักครู่');
+        return false;
+      }
+
+      const countdownCompleted = await runCountdown();
+      if (!countdownCompleted || state.cancelCapture || !state.stream) return false;
+
+      try {
+        triggerFlash();
+        playBeep(1100, 0.06);
+
+        const width = videoEl.videoWidth;
+        const height = videoEl.videoHeight;
+        const photoCanvas = document.createElement('canvas');
+        photoCanvas.width = width;
+        photoCanvas.height = height;
+        const ctx = photoCanvas.getContext('2d', { alpha: false });
+        if (!ctx) throw new Error('Canvas context unavailable');
+
+        // Keep the camera's native frame dimensions; avoid JPEG recompression.
+        if (state.mirrored) {
+          ctx.translate(width, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(videoEl, 0, 0, width, height);
+        state.photos[slot] = photoCanvas;
+        return true;
+      } catch (error) {
+        console.error('Capture failed:', error);
+        showToast('ถ่ายภาพไม่สำเร็จ กรุณาลองอีกครั้ง');
+        return false;
+      }
     }
 
     async function captureShot() {
@@ -1357,83 +1484,145 @@
         showToast('กรุณาเปิดกล้องหรืออัปโหลดรูปแทน');
         return;
       }
+
       state.isCapturing = true;
-      await runCountdown();
-      triggerFlash();
-      playBeep(1100, 0.06);
+      state.cancelCapture = false;
+      const frame = FRAMES[state.activeIndex];
 
-      const vw = videoEl.videoWidth || 720;
-      const vh = videoEl.videoHeight || 960;
-      const tmp = document.createElement('canvas');
-      tmp.width = vw;
-      tmp.height = vh;
-      const ctx = tmp.getContext('2d');
-      if (state.mirrored) {
-        ctx.translate(vw, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.drawImage(videoEl, 0, 0, vw, vh);
+      try {
+        if (state.captureMode === 'auto') {
+          // One tap captures the selected slot, then every remaining empty slot.
+          let slot = state.activeSlot;
+          while (slot < frame.shots && !state.cancelCapture) {
+            const ok = await captureOne(slot);
+            if (!ok) break;
+            renderSlotThumbs();
+            updateShotProgress();
 
-      const img = new Image();
-      img.onload = () => {
-        state.photos[state.activeSlot] = img;
-        state.isCapturing = false;
-        const f = FRAMES[state.activeIndex];
-        let nextEmpty = -1;
-        for (let i = 0; i < f.shots; i++) {
-          if (!state.photos[i]) { nextEmpty = i; break; }
-        }
-        if (nextEmpty === -1) {
-          renderSlotThumbs();
-          setTimeout(() => showView('result'), 220);
+            slot = -1;
+            for (let i = 0; i < frame.shots; i++) {
+              if (!state.photos[i]) { slot = i; break; }
+            }
+            if (slot === -1) break;
+            state.activeSlot = slot;
+            renderSlotThumbs();
+            updateShotProgress();
+            if (state.countdownEnabled) {
+              await new Promise((resolve) => setTimeout(resolve, 450));
+            }
+          }
         } else {
-          state.activeSlot = nextEmpty;
-          renderSlotThumbs();
-          updateShotProgress();
+          await captureOne(state.activeSlot);
         }
-      };
-      img.src = tmp.toDataURL('image/jpeg', 0.92);
+      } finally {
+        state.isCapturing = false;
+        if (state.cancelCapture) return;
+
+        renderSlotThumbs();
+        const nextEmpty = frame.slots.findIndex((_, i) => !state.photos[i]);
+        if (nextEmpty === -1) {
+          updateShotProgress();
+          setTimeout(() => {
+            if (!viewCamera.classList.contains('hidden')) showView('result');
+          }, 220);
+        } else {
+          // Manual mode advances to the next empty slot; if all slots are filled,
+          // selecting a thumbnail lets the user retake that individual photo.
+          if (state.captureMode === 'manual') state.activeSlot = nextEmpty;
+          updateShotProgress();
+          renderSlotThumbs();
+        }
+      }
+    }
+
+    function syncCaptureOptions() {
+      const manual = document.getElementById('btn-mode-manual');
+      const auto = document.getElementById('btn-mode-auto');
+      const countOn = document.getElementById('btn-countdown-on');
+      const countOff = document.getElementById('btn-countdown-off');
+
+      [[manual, state.captureMode === 'manual'], [auto, state.captureMode === 'auto'],
+       [countOn, state.countdownEnabled], [countOff, !state.countdownEnabled]]
+        .forEach(([button, active]) => {
+          button.classList.toggle('bg-ink', active);
+          button.classList.toggle('text-white', active);
+          button.classList.toggle('border', !active);
+          button.classList.toggle('border-line', !active);
+          button.setAttribute('aria-pressed', String(active));
+        });
     }
 
     function handleUpload(files) {
       if (!files || !files.length) return;
-      const f = FRAMES[state.activeIndex];
-      const list = Array.from(files).slice(0, f.shots);
-      let loaded = 0;
-      list.forEach((file, idx) => {
+      const frame = FRAMES[state.activeIndex];
+      const list = Array.from(files).filter((file) => file.type.startsWith('image/'));
+      if (!list.length) {
+        showToast('กรุณาเลือกไฟล์รูปภาพ');
+        return;
+      }
+      if (list.some((file) => file.size > 20 * 1024 * 1024)) {
+        showToast('ไฟล์รูปต้องมีขนาดไม่เกิน 20 MB ต่อภาพ');
+        return;
+      }
+
+      const chosen = list.slice(0, frame.shots);
+      let completed = 0;
+      let failed = 0;
+
+      chosen.forEach((file, index) => {
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onerror = () => {
+          failed++;
+          finishOne();
+        };
+        reader.onload = (event) => {
           const img = new Image();
           img.onload = () => {
-            const slot = list.length === 1 ? state.activeSlot : idx;
+            const slot = chosen.length === 1 ? state.activeSlot : index;
             state.photos[slot] = img;
-            loaded++;
-            if (loaded === list.length) {
-              renderSlotThumbs();
-              let nextEmpty = -1;
-              for (let i = 0; i < f.shots; i++) {
-                if (!state.photos[i]) { nextEmpty = i; break; }
-              }
-              if (nextEmpty === -1) {
-                setTimeout(() => showView('result'), 220);
-              } else {
-                state.activeSlot = nextEmpty;
-                updateShotProgress();
-              }
-            }
+            finishOne();
           };
-          img.src = e.target.result;
+          img.onerror = () => {
+            failed++;
+            finishOne();
+          };
+          img.src = event.target.result;
         };
         reader.readAsDataURL(file);
       });
+
+      function finishOne() {
+        completed++;
+        if (completed !== chosen.length) return;
+        renderSlotThumbs();
+        let nextEmpty = -1;
+        for (let i = 0; i < frame.shots; i++) {
+          if (!state.photos[i]) { nextEmpty = i; break; }
+        }
+        if (failed) showToast(`โหลดรูปไม่สำเร็จ ${failed} ไฟล์`);
+        if (nextEmpty === -1) {
+          setTimeout(() => showView('result'), 220);
+        } else {
+          state.activeSlot = nextEmpty;
+          updateShotProgress();
+          renderSlotThumbs();
+        }
+      }
+
       fileInput.value = '';
     }
 
-    function renderFinalResult() {
+    async function renderFinalResult() {
       const f = FRAMES[state.activeIndex];
       const flt = FILTERS.find((x) => x.id === state.filterId) || FILTERS[0];
-      renderFrameToCanvas(exportCanvas, f, state.photos, flt.css, false);
-      resultImg.src = exportCanvas.toDataURL('image/png');
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        renderFrameToCanvas(exportCanvas, f, state.photos, flt.css, false);
+        resultImg.src = exportCanvas.toDataURL('image/png');
+      } catch (error) {
+        console.error('Render result failed:', error);
+        showToast('ประกอบภาพไม่สำเร็จ กรุณาลองใหม่');
+      }
     }
 
     function downloadPng() {
@@ -1448,7 +1637,8 @@
 
     async function sharePng() {
       try {
-        const blob = await new Promise((res) => exportCanvas.toBlob(res, 'image/png'));
+        const blob = await new Promise((resolve) => exportCanvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('ไม่สามารถสร้างไฟล์ PNG ได้');
         const file = new File([blob], `photobooth-${FRAMES[state.activeIndex].id}.png`, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title: 'Photobooth' });
@@ -1518,20 +1708,56 @@
     document.getElementById('btn-error-upload').addEventListener('click', () => fileInput.click());
     document.getElementById('btn-upload').addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', (e) => handleUpload(e.target.files));
+    document.getElementById('btn-mode-manual').addEventListener('click', () => {
+      state.captureMode = 'manual';
+      syncCaptureOptions();
+      showToast('เลือกโหมดถ่ายทีละรูป');
+    });
+    document.getElementById('btn-mode-auto').addEventListener('click', () => {
+      state.captureMode = 'auto';
+      syncCaptureOptions();
+      showToast('เลือกโหมดถ่ายอัตโนมัติ');
+    });
+    document.getElementById('btn-countdown-on').addEventListener('click', () => {
+      state.countdownEnabled = true;
+      syncCaptureOptions();
+    });
+    document.getElementById('btn-countdown-off').addEventListener('click', () => {
+      state.countdownEnabled = false;
+      syncCaptureOptions();
+    });
     document.getElementById('btn-shutter').addEventListener('click', captureShot);
     document.getElementById('btn-reset-shots').addEventListener('click', () => {
+      if (state.isCapturing) cancelPendingCapture();
       state.photos = [];
       state.activeSlot = 0;
       renderSlotThumbs();
       updateShotProgress();
-      showToast('รีเซ็ตรูปทั้งหมดแล้ว');
+      showToast('ล้างภาพทั้งหมดแล้ว เริ่มถ่ายใหม่ได้เลย');
     });
     document.getElementById('btn-download').addEventListener('click', downloadPng);
     document.getElementById('btn-share').addEventListener('click', sharePng);
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
       buildCarousel();
       renderFilterBar();
+      syncCaptureOptions();
+    });
+
+    // Stop camera and cancel timers when the page is backgrounded or closed.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        cancelPendingCapture();
+        stopCamera();
+      } else if (!viewCamera.classList.contains('hidden') && !state.stream) {
+        startCamera();
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      cancelPendingCapture();
+      stopCamera();
+      // Images remain only in page memory; no persistent storage is used.
     });
   </script>
 </body>
