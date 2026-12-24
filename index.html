@@ -330,9 +330,10 @@
 
       <!-- Floating zoom (left) & flash/mirror/flip (right) -->
       <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1 bg-black/45 backdrop-blur-md p-1 rounded-full border border-white/20 z-10">
-        <button type="button" data-zoom="1" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium bg-white text-ink transition-colors">1x</button>
-        <button type="button" data-zoom="1.5" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium text-white/90 transition-colors">1.5x</button>
-        <button type="button" data-zoom="2" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium text-white/90 transition-colors">2x</button>
+        <button type="button" data-zoom="0.5" title="Ultra Wide (มุมกว้าง)" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium text-white/90 transition-colors">0.5x</button>
+        <button type="button" data-zoom="1" title="ธรรมดา (ปกติ)" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium bg-white text-ink transition-colors">1x</button>
+        <button type="button" data-zoom="1.5" title="ซูม 1.5x" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium text-white/90 transition-colors">1.5x</button>
+        <button type="button" data-zoom="2" title="ซูม 2x" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium text-white/90 transition-colors">2x</button>
       </div>
 
       <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 z-10">
@@ -2029,6 +2030,7 @@
       mirrored: true,
       flashOn: false,
       zoom: 1,
+      lensMode: 'normal', // 'ultrawide' | 'normal'
       useHardwareZoom: false,
       soundOn: true,
       stream: null,
@@ -2138,7 +2140,7 @@
       if (name === 'result') renderFinalResult();
     }
 
-    async function startCamera() {
+    async function startCamera(deviceId = null) {
       stopCamera();
       const requestId = ++state.cameraRequestId;
       camError.classList.add('hidden');
@@ -2147,13 +2149,12 @@
         return;
       }
       try {
+        const videoConstraints = deviceId
+          ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1440 } }
+          : { facingMode: { ideal: state.facingMode }, width: { ideal: 1920 }, height: { ideal: 1440 } };
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
-          video: {
-            facingMode: { ideal: state.facingMode },
-            width: { ideal: 1920 },
-            height: { ideal: 1440 },
-          },
+          video: videoConstraints,
         });
 
         if (requestId !== state.cameraRequestId || viewCamera.classList.contains('hidden')) {
@@ -2195,8 +2196,15 @@
       if (overlay) overlay.classList.add('hidden');
     }
 
+    function getEffectiveZoom() {
+      if (state.useHardwareZoom) return 1;
+      // 0.5x = มุมกว้างสุดของเซนเซอร์ (Ultra Wide) ไม่ครอปเพิ่ม
+      if (state.zoom <= 0.5) return 1;
+      return state.zoom;
+    }
+
     function applyVideoStyle() {
-      const z = state.useHardwareZoom ? 1 : state.zoom;
+      const z = getEffectiveZoom();
       const sx = state.mirrored ? -z : z;
       videoEl.classList.remove('mirrored');
       videoEl.style.transform = `scale(${sx}, ${z})`;
@@ -2225,17 +2233,55 @@
       } catch (e) {}
     }
 
+    async function pickCameraDevice(facingMode, wantUltraWide) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = devices.filter((d) => d.kind === 'videoinput');
+        const matchesFacing = videoInputs.filter((d) => {
+          const label = (d.label || '').toLowerCase();
+          if (facingMode === 'user') return label.includes('front') || label.includes('face') || label.includes('user');
+          return label.includes('back') || label.includes('rear') || label.includes('environment');
+        });
+        const pool = matchesFacing.length ? matchesFacing : videoInputs;
+        if (wantUltraWide) {
+          const ultra = pool.find((d) => {
+            const l = (d.label || '').toLowerCase();
+            return l.includes('ultra') || l.includes('wide') || l.includes('0.5');
+          });
+          if (ultra) return ultra.deviceId;
+        }
+        return pool[0] ? pool[0].deviceId : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     async function setZoom(level) {
+      const prevMode = state.lensMode;
       state.zoom = level;
+      state.lensMode = level <= 0.5 ? 'ultrawide' : 'normal';
       state.useHardwareZoom = false;
+
+      // หากสลับระหว่างโหมด Ultra Wide (0.5x) กับปกติบน iPad/อุปกรณ์ที่มีหลายเลนส์
+      if (state.stream && prevMode !== state.lensMode) {
+        const targetId = await pickCameraDevice(state.facingMode, state.lensMode === 'ultrawide');
+        const currentTrack = state.stream.getVideoTracks()[0];
+        const currentId = currentTrack && currentTrack.getSettings ? currentTrack.getSettings().deviceId : null;
+        if (targetId && targetId !== currentId) {
+          await startCamera(targetId);
+          return;
+        }
+      }
+
       if (state.stream) {
         const track = state.stream.getVideoTracks()[0];
         if (track && track.getCapabilities) {
           try {
             const caps = track.getCapabilities();
             if (caps.zoom) {
-              const clamped = Math.min(Math.max(level, caps.zoom.min), caps.zoom.max);
-              await track.applyConstraints({ advanced: [{ zoom: clamped }] });
+              const targetZoom = level <= 0.5 ? caps.zoom.min : Math.min(Math.max(level, caps.zoom.min), caps.zoom.max);
+              await track.applyConstraints({ advanced: [{ zoom: targetZoom }] });
               state.useHardwareZoom = true;
             }
           } catch (e) {
@@ -2421,9 +2467,10 @@
           ctx.translate(width, 0);
           ctx.scale(-1, 1);
         }
-        if (!state.useHardwareZoom && state.zoom > 1) {
-          const sw = width / state.zoom;
-          const sh = height / state.zoom;
+        const effZoom = getEffectiveZoom();
+        if (effZoom > 1) {
+          const sw = width / effZoom;
+          const sh = height / effZoom;
           const sx = (width - sw) / 2;
           const sy = (height - sh) / 2;
           ctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, width, height);
