@@ -203,6 +203,29 @@
       transform: scaleX(-1);
     }
 
+    /* Tap-to-focus ring */
+    @keyframes focusPulse {
+      0% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
+      20% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      75% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0; }
+    }
+    #focus-ring {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      border: 2px solid #FACC15;
+      border-radius: 10px;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 8;
+      transform: translate(-50%, -50%);
+    }
+    #focus-ring.active {
+      animation: focusPulse 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     .btn-tap:active {
       transform: scale(0.95);
     }
@@ -304,6 +327,9 @@
     <!-- Camera Preview -->
     <div id="camera-stage" class="relative flex-1 min-h-[180px] w-full rounded-2xl overflow-hidden bg-neutral-900 shadow-xl flex items-center justify-center">
       <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover mirrored"></video>
+
+      <!-- Tap-to-focus visual ring -->
+      <div id="focus-ring" aria-hidden="true"></div>
 
       <!-- Crop guide overlay showing which part will be kept/cropped for the current frame slot -->
       <div id="crop-guide" class="hidden absolute inset-0 pointer-events-none z-[5] overflow-hidden">
@@ -2575,6 +2601,65 @@
       }
       downloadPng();
     }
+
+    // Tap-to-focus
+    let focusRingTimer = null;
+    async function focusAtPoint(clientX, clientY) {
+      const stage = document.getElementById('camera-stage');
+      const ring = document.getElementById('focus-ring');
+      if (!stage || !ring || !state.stream) return;
+
+      const rect = stage.getBoundingClientRect();
+      const px = Math.min(Math.max(clientX - rect.left, 0), rect.width);
+      const py = Math.min(Math.max(clientY - rect.top, 0), rect.height);
+
+      // Show animated focus ring
+      ring.style.left = `${px}px`;
+      ring.style.top = `${py}px`;
+      ring.classList.remove('active');
+      void ring.offsetWidth;
+      ring.classList.add('active');
+      clearTimeout(focusRingTimer);
+      focusRingTimer = setTimeout(() => ring.classList.remove('active'), 1200);
+
+      // Apply hardware focus point if the device/browser supports it
+      const track = state.stream.getVideoTracks()[0];
+      if (!track || !track.getCapabilities) return;
+      try {
+        const caps = track.getCapabilities();
+        let nx = rect.width ? px / rect.width : 0.5;
+        const ny = rect.height ? py / rect.height : 0.5;
+        if (state.mirrored) nx = 1 - nx;
+
+        const advanced = {};
+        if (caps.pointsOfInterest) {
+          advanced.pointsOfInterest = [{ x: nx, y: ny }];
+        }
+        if (Array.isArray(caps.focusMode)) {
+          if (caps.focusMode.includes('single-shot')) {
+            advanced.focusMode = 'single-shot';
+          } else if (caps.focusMode.includes('continuous')) {
+            advanced.focusMode = 'continuous';
+          }
+        }
+        if (Object.keys(advanced).length > 0) {
+          await track.applyConstraints({ advanced: [advanced] });
+          // Return to continuous focus shortly after single-shot if supported
+          if (advanced.focusMode === 'single-shot' && caps.focusMode.includes('continuous')) {
+            setTimeout(() => {
+              if (state.stream && state.stream.getVideoTracks()[0] === track) {
+                track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+              }
+            }, 1500);
+          }
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('camera-stage').addEventListener('click', (e) => {
+      if (e.target.closest('button') || e.target.closest('#cam-error')) return;
+      focusAtPoint(e.clientX, e.clientY);
+    });
 
     // Event bindings
     document.getElementById('btn-prev').addEventListener('click', () => {
