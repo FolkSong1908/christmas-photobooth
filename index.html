@@ -71,88 +71,106 @@
       scrollbar-width: none;
     }
 
-    /* Horizontal carousel: size the portrait frame to the available viewport
-       height so title and capture controls remain visible without page scrolling. */
+    /* Warm Minimalist Frame Picker: strictly fits 100dvh so capture button is ALWAYS visible */
     #view-picker {
       height: 100dvh;
+      max-height: 100dvh;
       min-height: 0;
       overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(235, 224, 206, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 85% 88%, rgba(226, 215, 198, 0.5) 0%, transparent 48%),
+        #FAF7F2;
     }
 
     #view-picker > header {
       flex: 0 0 auto;
-      padding-top: max(0.55rem, env(safe-area-inset-top));
-      padding-bottom: 0.55rem;
+      padding-top: max(0.65rem, env(safe-area-inset-top));
+      padding-bottom: 0.65rem;
+      background: rgba(250, 247, 242, 0.88);
+      border-bottom: 1px solid rgba(214, 206, 192, 0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
     #view-picker > main {
+      flex: 1 1 0%;
       min-height: 0;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       justify-content: space-between;
-      padding-top: 0;
-      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+      padding-top: 0.35rem;
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
     }
 
     .carousel-track {
       display: flex;
-      flex: 1 1 auto;
+      flex: 1 1 0%;
       min-height: 0;
-      max-height: 61dvh;
-      gap: 14px;
+      width: 100%;
+      gap: 18px;
       overflow-x: auto;
       overflow-y: hidden;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
-      padding: 6px max(12px, calc((100% - 170px) / 2));
+      padding: 10px 50vw;
       align-items: center;
     }
 
     .carousel-card {
-      flex: 0 0 min(44vw, 170px, calc((100dvh - 285px) / 3));
-      max-width: 170px;
-      min-width: 105px;
+      flex: 0 0 auto;
+      height: min(90%, 440px);
+      max-height: 92%;
+      width: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       scroll-snap-align: center;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, filter 0.35s ease;
       transform: scale(0.84);
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: pointer;
     }
 
-    @media (min-width: 640px) {
-      .carousel-track {
-        max-height: 64dvh;
-        gap: 24px;
-      }
-      .carousel-card {
-        flex-basis: min(25vw, 205px, calc((100dvh - 300px) / 3));
-        max-width: 205px;
-      }
-    }
-
-    @media (max-height: 680px) {
-      #view-picker > header { padding-top: 0.35rem; padding-bottom: 0.35rem; }
-      #view-picker > main > div:last-child { gap: 0.35rem; }
-      #view-picker > main > div:last-child > button:last-child { padding-top: 0.55rem; padding-bottom: 0.55rem; }
-      .carousel-track { max-height: 55dvh; }
-      .carousel-card { flex-basis: min(40vw, 150px, calc((100dvh - 245px) / 3)); }
-    }
-
     .carousel-card.active {
-      transform: scale(1.03);
+      transform: scale(1);
       opacity: 1;
     }
 
     .carousel-card canvas {
-      width: 100%;
-      height: auto;
+      height: 100%;
+      width: auto;
+      max-width: 72vw;
+      object-fit: contain;
       display: block;
-      border-radius: 10px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 26px rgba(45, 35, 25, 0.08);
       background: #fff;
+      transition: box-shadow 0.35s ease;
     }
 
     .carousel-card.active canvas {
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 22px 48px rgba(45, 35, 25, 0.18), 0 4px 12px rgba(45, 35, 25, 0.06);
+    }
+
+    #picker-footer {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.35rem 1.25rem 0;
+    }
+
+    @media (max-height: 680px) {
+      #view-picker > header { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+      #picker-footer { gap: 0.4rem; padding-top: 0.15rem; }
+      .carousel-card { height: min(88%, 340px); }
     }
 
     /* Flash overlay */
@@ -211,52 +229,47 @@
   </div>
 
   <!-- ============================================================ -->
-  <!-- VIEW 1: FRAME PICKER (Minimal Cream Carousel) -->
+  <!-- VIEW 1: FRAME PICKER (Warm Minimalist Carousel) -->
   <!-- ============================================================ -->
   <div id="view-picker" class="flex-1 flex flex-col">
     <!-- Minimal Header -->
-    <header class="w-full px-5 sm:px-8 py-4 flex items-center justify-between border-b border-line/70 bg-paper/90 backdrop-blur-md sticky top-0 z-20">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-full border border-line bg-white flex items-center justify-center text-ink text-sm">
-          ‹
-        </div>
-        <div>
-          <h1 class="text-lg font-semibold leading-tight text-ink">เลือกแบบ</h1>
-          <p class="text-[11px] text-muted">เลื่อนซ้ายขวาเพื่อดูแบบทั้งหมด 21 สไตล์</p>
-        </div>
+    <header class="w-full px-5 sm:px-8 flex items-center justify-between z-20">
+      <div>
+        <h1 class="text-lg font-semibold tracking-tight leading-tight text-ink">เลือกแบบเฟรม</h1>
+        <p class="text-[11px] text-muted">เลื่อนซ้าย-ขวาเพื่อดูทั้ง 21 สไตล์</p>
       </div>
 
-      <button id="btn-skip-picker" type="button" class="btn-tap px-4 py-1.5 rounded-full border border-line bg-white text-xs font-medium text-ink shadow-sm flex items-center gap-1">
+      <button id="btn-skip-picker" type="button" class="btn-tap px-4 py-1.5 rounded-full border border-[#DDD6CA] bg-white/80 text-xs font-medium text-ink shadow-sm flex items-center gap-1 hover:bg-white transition-colors">
         <span>ถ่ายเลย</span>
         <span>›</span>
       </button>
     </header>
 
     <!-- Carousel Center -->
-    <main class="flex-1 flex flex-col items-center justify-center pb-8">
-      <div id="carousel-track" class="carousel-track no-scrollbar w-full">
-        <!-- 20 cards injected by JS -->
+    <main class="w-full">
+      <div id="carousel-track" class="carousel-track no-scrollbar">
+        <!-- 21 cards injected by JS -->
       </div>
 
-      <!-- Frame Title & Counter + Arrow Controls -->
-      <div class="mt-1 flex flex-col items-center gap-2 px-4 shrink-0">
-        <div class="flex items-center gap-5">
-          <button id="btn-prev" type="button" aria-label="แบบก่อนหน้า" class="btn-tap w-10 h-10 rounded-full border border-line bg-white shadow-sm flex items-center justify-center text-ink text-lg hover:border-ink/40 transition-colors">
+      <!-- Bottom Controls (Always pinned inside 100dvh, no scroll needed) -->
+      <div id="picker-footer">
+        <div class="w-full flex items-center justify-between gap-3">
+          <button id="btn-prev" type="button" aria-label="แบบก่อนหน้า" class="btn-tap w-10 h-10 rounded-full border border-[#DDD6CA] bg-white/90 shadow-sm flex items-center justify-center text-ink text-xl hover:bg-white transition-colors">
             ‹
           </button>
 
-          <div class="text-center min-w-[160px]">
-            <div id="picker-title" class="text-base font-semibold text-ink">Red Polka Star</div>
-            <div id="picker-sub" class="text-xs text-muted mt-0.5">3 รูป · 1/20</div>
+          <div class="text-center flex-1 min-w-0">
+            <div id="picker-title" class="text-base font-semibold text-ink truncate">Red Polka Star</div>
+            <div id="picker-sub" class="text-[11px] text-muted mt-0.5">3 รูป · 1/21</div>
           </div>
 
-          <button id="btn-next" type="button" aria-label="แบบถัดไป" class="btn-tap w-10 h-10 rounded-full border border-line bg-white shadow-sm flex items-center justify-center text-ink text-lg hover:border-ink/40 transition-colors">
+          <button id="btn-next" type="button" aria-label="แบบถัดไป" class="btn-tap w-10 h-10 rounded-full border border-[#DDD6CA] bg-white/90 shadow-sm flex items-center justify-center text-ink text-xl hover:bg-white transition-colors">
             ›
           </button>
         </div>
 
-        <!-- Primary Black CTA Button -->
-        <button id="btn-start-shoot" type="button" class="btn-tap mt-0 px-8 py-2.5 rounded-full bg-ink text-white text-sm font-medium shadow-lg flex items-center gap-2 hover:bg-black transition-colors">
+        <!-- Primary CTA Button -->
+        <button id="btn-start-shoot" type="button" class="btn-tap w-full max-w-[260px] py-3 rounded-full bg-ink text-[#FAF7F2] text-sm font-medium shadow-[0_10px_24px_rgba(26,26,24,0.22)] flex items-center justify-center gap-2 hover:bg-black transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -2027,7 +2040,7 @@
         });
         carouselTrack.appendChild(card);
       });
-      syncCarouselUI(false);
+      syncCarouselUI(true);
     }
 
     function syncCarouselUI(shouldScroll = false) {
