@@ -222,7 +222,7 @@
         </div>
         <div>
           <h1 class="text-lg font-semibold leading-tight text-ink">เลือกแบบ</h1>
-          <p class="text-[11px] text-muted">เลื่อนซ้ายขวาเพื่อดูแบบทั้งหมด 19 สไตล์</p>
+          <p class="text-[11px] text-muted">เลื่อนซ้ายขวาเพื่อดูแบบทั้งหมด 22 สไตล์</p>
         </div>
       </div>
 
@@ -628,6 +628,42 @@
         width: 900,
         height: 1500,
         slots: [{ x: 130, y: 520, w: 560, h: 420, r: 14 }],
+      },
+      {
+        id: 'candy-cane-noel',
+        name: 'Candy Cane Noel',
+        shots: 3,
+        width: 600,
+        height: 1800,
+        slots: [
+          { x: 76, y: 150, w: 448, h: 370, r: 18 },
+          { x: 76, y: 580, w: 448, h: 370, r: 18 },
+          { x: 76, y: 1010, w: 448, h: 370, r: 18 },
+        ],
+      },
+      {
+        id: 'cozy-cocoa-winter',
+        name: 'Cozy Cocoa Winter',
+        shots: 4,
+        width: 600,
+        height: 1800,
+        slots: [
+          { x: 74, y: 86, w: 452, h: 332, r: 12 },
+          { x: 74, y: 462, w: 452, h: 332, r: 12 },
+          { x: 74, y: 838, w: 452, h: 332, r: 12 },
+          { x: 74, y: 1214, w: 452, h: 332, r: 12 },
+        ],
+      },
+      {
+        id: 'snow-globe-night',
+        name: 'Snow Globe Night',
+        shots: 2,
+        width: 600,
+        height: 1800,
+        slots: [
+          { x: 72, y: 260, w: 456, h: 520, r: 228 },
+          { x: 72, y: 880, w: 456, h: 520, r: 228 },
+        ],
       },
     ];
 
@@ -1139,6 +1175,55 @@
         ctx.fillRect(W * 0.77, 0, W * 0.23, H);
         ctx.fillStyle = '#fff5e4';
         for (let y = 36; y < H; y += 72) { ctx.beginPath(); ctx.arc(W * 0.885, y, 10, 0, Math.PI * 2); ctx.fill(); }
+      } else if (id === 'candy-cane-noel') {
+        ctx.fillStyle = '#fff9f2';
+        ctx.fillRect(0, 0, W, H);
+        // ลายทางแคนดี้เคนเฉียง
+        ctx.save();
+        ctx.fillStyle = '#b91c1c';
+        for (let i = -H; i < W + H; i += 64) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i + 26, 0);
+          ctx.lineTo(i - 220 + 26, H);
+          ctx.lineTo(i - 220, H);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+        // พื้นครีมตรงกลาง
+        ctx.fillStyle = '#fdf8ef';
+        roundRectPath(ctx, 34, 34, W - 68, H - 68, 28);
+        ctx.fill();
+      } else if (id === 'cozy-cocoa-winter') {
+        ctx.fillStyle = '#4a2c20';
+        ctx.fillRect(0, 0, W, H);
+        // เกล็ดหิมะเล็กๆ ทั่วพื้นหลัง
+        ctx.fillStyle = 'rgba(255, 248, 238, 0.45)';
+        for (let y = 30; y < H; y += 72) {
+          for (let x = 24; x < W; x += 68) {
+            ctx.beginPath();
+            ctx.arc(x + ((y / 72) % 2 === 0 ? 0 : 28), y, (x % 3) + 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else if (id === 'snow-globe-night') {
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#0f2036');
+        grad.addColorStop(0.55, '#193554');
+        grad.addColorStop(1, '#10253d');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+        // ดาวและหิมะ
+        for (let i = 0; i < 65; i++) {
+          const sx = (i * 97) % W;
+          const sy = (i * 151) % H;
+          const r = (i % 3) + 1.5;
+          ctx.fillStyle = i % 5 === 0 ? '#fde68a' : 'rgba(255,255,255,0.75)';
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
 
@@ -1514,6 +1599,85 @@
         });
         drawPineTree(ctx, 415, 1475, 1.85);
         drawBearSticker(ctx, 610, 315, 1.45);
+      } else if (id === 'candy-cane-noel') {
+        // กรอบสีแดงรอบรูป
+        frame.slots.forEach((s) => {
+          ctx.strokeStyle = '#991b1b';
+          ctx.lineWidth = 10;
+          roundRectPath(ctx, s.x, s.y, s.w, s.h, s.r);
+          ctx.stroke();
+        });
+        // โบว์ด้านบน
+        drawRibbonBow(ctx, W / 2, 92, 1.5, '#b91c1c', '#fde68a');
+        // ของตกแต่งมุมล่าง
+        drawPineTree(ctx, 118, 1715, 0.95);
+        drawGingerbread(ctx, 478, 1650, 1.0);
+        // ข้อความด้านล่าง
+        ctx.fillStyle = '#991b1b';
+        ctx.textAlign = 'center';
+        ctx.font = 'italic 700 52px "Playfair Display", serif';
+        ctx.fillText('Merry & Bright', W / 2, 1525);
+        ctx.fillStyle = '#1f4d36';
+        ctx.font = '600 28px "Kanit", sans-serif';
+        ctx.fillText('25 · 12 · 2026', W / 2, 1580);
+      } else if (id === 'cozy-cocoa-winter') {
+        // กรอบครีมอบอุ่น
+        frame.slots.forEach((s) => {
+          ctx.strokeStyle = '#f5e6d3';
+          ctx.lineWidth = 12;
+          roundRectPath(ctx, s.x, s.y, s.w, s.h, s.r);
+          ctx.stroke();
+        });
+        // ดาวมุมรูป
+        drawStarShape(ctx, 90, 96, 5, 24, 10, '#f4c430', '#fff8eb', 3);
+        drawStarShape(ctx, 510, 472, 5, 22, 9, '#f4c430', '#fff8eb', 3);
+        // ถ้วยโกโก้ร้อนด้านล่าง
+        ctx.save();
+        ctx.translate(W / 2, 1660);
+        ctx.fillStyle = '#f5e6d3';
+        roundRectPath(ctx, -46, -24, 92, 62, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#f5e6d3';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(46, 6, 16, -Math.PI / 2, Math.PI / 2);
+        ctx.stroke();
+        ctx.fillStyle = '#7b4b31';
+        ctx.fillRect(-38, -22, 76, 12);
+        // ไอน้ำอุ่นๆ
+        ctx.strokeStyle = 'rgba(255,248,238,0.8)';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        [-18, 0, 18].forEach((ox) => {
+          ctx.beginPath();
+          ctx.moveTo(ox, -36);
+          ctx.quadraticCurveTo(ox - 8, -52, ox, -68);
+          ctx.stroke();
+        });
+        ctx.restore();
+        ctx.fillStyle = '#f5e6d3';
+        ctx.textAlign = 'center';
+        ctx.font = 'italic 600 38px "Playfair Display", serif';
+        ctx.fillText('Warm Wishes', W / 2, 1752);
+      } else if (id === 'snow-globe-night') {
+        // กรอบทองรอบช่องรูปทรงโดม
+        frame.slots.forEach((s) => {
+          ctx.strokeStyle = '#f3d58d';
+          ctx.lineWidth = 10;
+          roundRectPath(ctx, s.x, s.y, s.w, s.h, s.r);
+          ctx.stroke();
+        });
+        drawFairyLights(ctx, 50, 110, W - 50, 110, 9);
+        drawStarShape(ctx, W / 2, 200, 5, 34, 14, '#fde68a', '#ffffff', 3);
+        drawPineTree(ctx, 135, 1690, 1.05);
+        drawSnowman(ctx, 465, 1690, 0.95);
+        ctx.fillStyle = '#fde68a';
+        ctx.textAlign = 'center';
+        ctx.font = 'italic 700 54px "Playfair Display", serif';
+        ctx.fillText('Silent Night', W / 2, 1555);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '400 24px "Kanit", sans-serif';
+        ctx.fillText('CHRISTMAS MEMORIES', W / 2, 1605);
       }
     }
 
