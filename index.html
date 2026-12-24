@@ -222,7 +222,7 @@
         </div>
         <div>
           <h1 class="text-lg font-semibold leading-tight text-ink">เลือกแบบ</h1>
-          <p class="text-[11px] text-muted">เลื่อนซ้ายขวาเพื่อดูแบบทั้งหมด 20 สไตล์</p>
+          <p class="text-[11px] text-muted">เลื่อนซ้ายขวาเพื่อดูแบบทั้งหมด 19 สไตล์</p>
         </div>
       </div>
 
@@ -540,14 +540,6 @@
         slots: [{ x: 115, y: 430, w: 670, h: 630, r: 4, rot: -0.03 }],
       },
       {
-        id: 'xmas-plaid-gold',
-        name: 'Xmas Plaid Gold',
-        shots: 1,
-        width: 900,
-        height: 1500,
-        slots: [{ x: 470, y: 485, w: 345, h: 485, r: 6 }],
-      },
-      {
         id: 'xmas-polaroid-duo',
         name: 'Xmas Polaroid Duo',
         shots: 2,
@@ -627,7 +619,7 @@
         shots: 1,
         width: 900,
         height: 1500,
-        slots: [{ x: 105, y: 580, w: 505, h: 385, r: 10, rot: -0.08 }],
+        slots: [{ x: 120, y: 500, w: 540, h: 480, r: 16, rot: -0.05 }],
       },
       {
         id: 'digicam-brown',
@@ -635,7 +627,7 @@
         shots: 1,
         width: 900,
         height: 1500,
-        slots: [{ x: 225, y: 590, w: 430, h: 300, r: 8 }],
+        slots: [{ x: 130, y: 520, w: 560, h: 420, r: 14 }],
       },
     ];
 
@@ -1101,10 +1093,6 @@
         ctx.fillStyle = 'rgba(250,245,236,0.92)';
         ctx.fillRect(360, 175, 290, 220);
         ctx.fillRect(540, 960, 340, 520);
-      } else if (id === 'xmas-plaid-gold') {
-        drawGingham(ctx, W, H, '#254230', '#182e21', '#7f2428', 68);
-        ctx.fillStyle = 'rgba(244,238,226,0.14)';
-        ctx.fillRect(0, 0, W * 0.55, H * 0.42);
       } else if (id === 'xmas-polaroid-duo') {
         ctx.fillStyle = '#f3efe8';
         ctx.fillRect(0, 0, W, H);
@@ -1417,32 +1405,12 @@
         ctx.strokeStyle = '#f7f2e7'; ctx.lineWidth = 46;
         ctx.strokeRect(-335, -315, 670, 750);
         ctx.restore();
-        ctx.beginPath(); ctx.arc(170, 200, 128, 0, Math.PI * 2);
-        ctx.fillStyle = '#f6f0e4'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = '#8b2628'; ctx.stroke();
-        ctx.fillStyle = '#8b2628'; ctx.font = 'bold 26px "Kanit", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('MERRY CHRISTMAS', 170, 305);
         [0, 1, 2].forEach((k) => {
           ctx.fillStyle = '#e7d5b5'; ctx.fillRect(625, 105 + k * 92, 195, 78);
-          ctx.fillStyle = '#4e2719'; ctx.font = 'bold 24px sans-serif'; ctx.fillText('SLEIGH RIDE', 722, 152 + k * 92);
+          ctx.fillStyle = '#4e2719'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('SLEIGH RIDE', 722, 152 + k * 92);
         });
         drawPineTree(ctx, 765, 1465, 1.5);
-      } else if (id === 'xmas-plaid-gold') {
-        ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 20;
-        ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 24;
-        roundRectPath(ctx, 456, 472, 373, 511, 10); ctx.stroke();
-        ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 4;
-        ctx.strokeRect(472, 488, 341, 479);
-        ctx.restore();
-        ctx.fillStyle = '#f6efe2';
-        roundRectPath(ctx, 35, 575, 390, 220, 100); ctx.fill();
-        ctx.strokeStyle = '#d9b56c'; ctx.lineWidth = 6; ctx.stroke();
-        ctx.fillStyle = '#991b22'; ctx.font = 'italic 700 42px "Playfair Display", serif'; ctx.textAlign = 'center';
-        ctx.fillText('merry christmas', 230, 695);
-        drawFairyLights(ctx, 450, 995, 860, 1020, 9);
-        drawPineTree(ctx, 210, 1445, 2.2);
-        drawBearSticker(ctx, 685, 265, 1.35);
-        drawBearSticker(ctx, 595, 1260, 1.25);
       } else if (id === 'xmas-polaroid-duo') {
         frame.slots.forEach((s) => {
           ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.22)'; ctx.shadowBlur = 18;
@@ -1473,9 +1441,9 @@
         drawStarShape(ctx, 300, 855, 5, 40, 16, '#ffd54f', '#8b1e24', 3);
         drawSnowman(ctx, 155, 1715, 1.05);
         drawGingerbread(ctx, 445, 1685, 1.05);
-        ctx.fillStyle = '#6d4c3d'; ctx.fillRect(232, 1565, 136, 96);
-        ctx.fillStyle = '#fff8e7'; ctx.font = 'bold 28px "Kanit", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('¡Feliz', 300, 1605); ctx.fillText('Navidad!', 300, 1640);
+        ctx.fillStyle = '#6d4c3d'; ctx.fillRect(216, 1565, 168, 96);
+        ctx.fillStyle = '#fff8e7'; ctx.font = 'bold 26px "Kanit", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Merry', 300, 1605); ctx.fillText('Christmas!', 300, 1640);
       } else if (id === 'garland-village-strip') {
         [105, 465, 825, 1185].forEach((y) => drawFairyLights(ctx, 114, y, 486, y, 8));
         drawPineTree(ctx, 185, 1735, 1.25);
@@ -1506,27 +1474,38 @@
         });
       } else if (id === 'digicam-red') {
         ctx.save();
-        ctx.translate(420, 770); ctx.rotate(-0.08);
-        ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 24;
-        ctx.fillStyle = '#d4d8dd'; roundRectPath(ctx, -370, -255, 760, 510, 46); ctx.fill();
-        ctx.fillStyle = '#181818'; roundRectPath(ctx, -320, -205, 525, 410, 18); ctx.fill();
+        ctx.translate(390, 740); ctx.rotate(-0.05);
+        // Camera outer bezel (does NOT cover the photo slot)
+        ctx.strokeStyle = '#d4d8dd'; ctx.lineWidth = 52;
+        roundRectPath(ctx, -290, -260, 720, 520, 48); ctx.stroke();
+        // Side panel for buttons
+        ctx.fillStyle = '#d4d8dd';
+        roundRectPath(ctx, 270, -260, 160, 520, 32); ctx.fill();
+        // Thin dark screen frame
+        ctx.strokeStyle = '#181818'; ctx.lineWidth = 14;
+        roundRectPath(ctx, -270, -240, 540, 480, 16); ctx.stroke();
         ctx.fillStyle = '#aeb5bd';
-        ctx.beginPath(); ctx.arc(295, -110, 54, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(295, 75, 42, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(350, -110, 54, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(350, 75, 42, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#222'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('DISP', 295, -102); ctx.fillText('MENU', 295, 83);
+        ctx.fillText('DISP', 350, -102); ctx.fillText('MENU', 350, 83);
         ctx.restore();
-        drawGingerbread(ctx, 680, 960, 1.2);
+        drawGingerbread(ctx, 680, 1020, 1.2);
         drawPineTree(ctx, 730, 1460, 2.0);
         drawBearSticker(ctx, 195, 1280, 1.95);
       } else if (id === 'digicam-brown') {
         ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 22;
-        ctx.fillStyle = '#b9afa5'; roundRectPath(ctx, 175, 515, 550, 445, 40); ctx.fill();
-        ctx.strokeStyle = '#181818'; ctx.lineWidth = 18;
-        ctx.strokeRect(225, 590, 430, 300);
-        ctx.fillStyle = '#333'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('SONY', 440, 566);
+        // Camera outer bezel (does NOT cover the photo slot)
+        ctx.strokeStyle = '#b9afa5'; ctx.lineWidth = 56;
+        roundRectPath(ctx, 102, 465, 696, 510, 46); ctx.stroke();
+        // Side panel for Sony-style grip
+        ctx.fillStyle = '#b9afa5';
+        roundRectPath(ctx, 686, 465, 112, 510, 32); ctx.fill();
+        // Thin dark screen frame
+        ctx.strokeStyle = '#181818'; ctx.lineWidth = 16;
+        ctx.strokeRect(130, 520, 560, 420);
+        ctx.fillStyle = '#333'; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('SONY', 410, 492);
         ctx.restore();
         [1120, 1265, 1415].forEach((by, idx) => {
           ctx.fillStyle = ['#6e5844', '#4d3b2c', '#3c2a1e'][idx];
