@@ -330,10 +330,9 @@
 
       <!-- Floating zoom (left) & flash/mirror/flip (right) -->
       <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1 bg-black/45 backdrop-blur-md p-1 rounded-full border border-white/20 z-10">
-        <button type="button" data-zoom="0.5" title="Ultra Wide (มุมกว้าง)" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium text-white/90 transition-colors">0.5x</button>
-        <button type="button" data-zoom="1" title="ธรรมดา (ปกติ)" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium bg-white text-ink transition-colors">1x</button>
-        <button type="button" data-zoom="1.5" title="ซูม 1.5x" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium text-white/90 transition-colors">1.5x</button>
-        <button type="button" data-zoom="2" title="ซูม 2x" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium text-white/90 transition-colors">2x</button>
+        <button type="button" data-zoom="1" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium bg-white text-ink transition-colors">1x</button>
+        <button type="button" data-zoom="1.5" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium text-white/90 transition-colors">1.5x</button>
+        <button type="button" data-zoom="2" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium text-white/90 transition-colors">2x</button>
       </div>
 
       <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 z-10">
@@ -2030,7 +2029,6 @@
       mirrored: true,
       flashOn: false,
       zoom: 1,
-      lensMode: 'normal', // 'ultrawide' | 'normal'
       useHardwareZoom: false,
       soundOn: true,
       stream: null,
@@ -2140,7 +2138,7 @@
       if (name === 'result') renderFinalResult();
     }
 
-    async function startCamera(deviceId = null) {
+    async function startCamera() {
       stopCamera();
       const requestId = ++state.cameraRequestId;
       camError.classList.add('hidden');
@@ -2149,12 +2147,13 @@
         return;
       }
       try {
-        const videoConstraints = deviceId
-          ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1440 } }
-          : { facingMode: { ideal: state.facingMode }, width: { ideal: 1920 }, height: { ideal: 1440 } };
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
-          video: videoConstraints,
+          video: {
+            facingMode: { ideal: state.facingMode },
+            width: { ideal: 1920 },
+            height: { ideal: 1440 },
+          },
         });
 
         if (requestId !== state.cameraRequestId || viewCamera.classList.contains('hidden')) {
@@ -2196,20 +2195,27 @@
       if (overlay) overlay.classList.add('hidden');
     }
 
-    function getEffectiveZoom() {
-      if (state.useHardwareZoom) return 1;
-      // 0.5x = มุมกว้างสุดของเซนเซอร์ (Ultra Wide) ไม่ครอปเพิ่ม
-      if (state.zoom <= 0.5) return 1;
-      return state.zoom;
-    }
-
     function applyVideoStyle() {
-      const z = getEffectiveZoom();
+      const z = state.useHardwareZoom ? 1 : state.zoom;
       const sx = state.mirrored ? -z : z;
       videoEl.classList.remove('mirrored');
       videoEl.style.transform = `scale(${sx}, ${z})`;
       const flt = FILTERS.find((f) => f.id === state.filterId) || FILTERS[0];
       videoEl.style.filter = flt.css;
+    }
+
+    async function setTorch(on) {
+      if (!state.stream) return false;
+      const track = state.stream.getVideoTracks()[0];
+      if (!track || !track.getCapabilities) return false;
+      try {
+        const caps = track.getCapabilities();
+        if (caps.torch) {
+          await track.applyConstraints({ advanced: [{ torch: on }] });
+          return true;
+        }
+      } catch (e) {}
+      return false;
     }
 
     async function applyFlashConstraint() {
@@ -2222,66 +2228,21 @@
         btn.classList.toggle('bg-black/50', !state.flashOn);
         btn.classList.toggle('text-white', !state.flashOn);
       }
-      if (!state.stream) return;
-      const track = state.stream.getVideoTracks()[0];
-      if (!track || !track.getCapabilities) return;
-      try {
-        const caps = track.getCapabilities();
-        if (caps.torch) {
-          await track.applyConstraints({ advanced: [{ torch: state.flashOn }] });
-        }
-      } catch (e) {}
-    }
-
-    async function pickCameraDevice(facingMode, wantUltraWide) {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
-      try {
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        const videoInputs = devices.filter((d) => d.kind === 'videoinput');
-        const matchesFacing = videoInputs.filter((d) => {
-          const label = (d.label || '').toLowerCase();
-          if (facingMode === 'user') return label.includes('front') || label.includes('face') || label.includes('user');
-          return label.includes('back') || label.includes('rear') || label.includes('environment');
-        });
-        const pool = matchesFacing.length ? matchesFacing : videoInputs;
-        if (wantUltraWide) {
-          const ultra = pool.find((d) => {
-            const l = (d.label || '').toLowerCase();
-            return l.includes('ultra') || l.includes('wide') || l.includes('0.5');
-          });
-          if (ultra) return ultra.deviceId;
-        }
-        return pool[0] ? pool[0].deviceId : null;
-      } catch (e) {
-        return null;
-      }
+      // Always keep hardware torch OFF when idle (flash will pulse only at shutter)
+      await setTorch(false);
     }
 
     async function setZoom(level) {
-      const prevMode = state.lensMode;
       state.zoom = level;
-      state.lensMode = level <= 0.5 ? 'ultrawide' : 'normal';
       state.useHardwareZoom = false;
-
-      // หากสลับระหว่างโหมด Ultra Wide (0.5x) กับปกติบน iPad/อุปกรณ์ที่มีหลายเลนส์
-      if (state.stream && prevMode !== state.lensMode) {
-        const targetId = await pickCameraDevice(state.facingMode, state.lensMode === 'ultrawide');
-        const currentTrack = state.stream.getVideoTracks()[0];
-        const currentId = currentTrack && currentTrack.getSettings ? currentTrack.getSettings().deviceId : null;
-        if (targetId && targetId !== currentId) {
-          await startCamera(targetId);
-          return;
-        }
-      }
-
       if (state.stream) {
         const track = state.stream.getVideoTracks()[0];
         if (track && track.getCapabilities) {
           try {
             const caps = track.getCapabilities();
             if (caps.zoom) {
-              const targetZoom = level <= 0.5 ? caps.zoom.min : Math.min(Math.max(level, caps.zoom.min), caps.zoom.max);
-              await track.applyConstraints({ advanced: [{ zoom: targetZoom }] });
+              const clamped = Math.min(Math.max(level, caps.zoom.min), caps.zoom.max);
+              await track.applyConstraints({ advanced: [{ zoom: clamped }] });
               state.useHardwareZoom = true;
             }
           } catch (e) {
@@ -2451,8 +2412,14 @@
       const countdownCompleted = await runCountdown();
       if (!countdownCompleted || state.cancelCapture || !state.stream) return false;
 
+      let usedTorch = false;
       try {
-        triggerFlash();
+        if (state.flashOn) {
+          usedTorch = await setTorch(true);
+          triggerFlash();
+          // Brief pause so the flash illuminates the scene before capturing
+          await new Promise((r) => setTimeout(r, usedTorch ? 180 : 60));
+        }
         playBeep(1100, 0.06);
 
         const width = videoEl.videoWidth;
@@ -2467,10 +2434,9 @@
           ctx.translate(width, 0);
           ctx.scale(-1, 1);
         }
-        const effZoom = getEffectiveZoom();
-        if (effZoom > 1) {
-          const sw = width / effZoom;
-          const sh = height / effZoom;
+        if (!state.useHardwareZoom && state.zoom > 1) {
+          const sw = width / state.zoom;
+          const sh = height / state.zoom;
           const sx = (width - sw) / 2;
           const sy = (height - sh) / 2;
           ctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, width, height);
@@ -2483,6 +2449,8 @@
         console.error('Capture failed:', error);
         showToast('ถ่ายภาพไม่สำเร็จ กรุณาลองอีกครั้ง');
         return false;
+      } finally {
+        if (usedTorch) await setTorch(false);
       }
     }
 
