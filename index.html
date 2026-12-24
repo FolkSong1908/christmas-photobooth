@@ -328,9 +328,18 @@
         <div id="countdown-num" class="text-8xl font-bold text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.65)]">3</div>
       </div>
 
-      <!-- Floating flip & mirror -->
-      <div class="absolute bottom-3 right-3 flex items-center gap-2 z-10">
-        <button id="btn-mirror" type="button" class="btn-tap px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-md text-white text-xs border border-white/20">
+      <!-- Floating zoom (left) & flash/mirror/flip (right) -->
+      <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1 bg-black/45 backdrop-blur-md p-1 rounded-full border border-white/20 z-10">
+        <button type="button" data-zoom="1" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium bg-white text-ink transition-colors">1x</button>
+        <button type="button" data-zoom="1.5" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium text-white/90 transition-colors">1.5x</button>
+        <button type="button" data-zoom="2" class="zoom-btn btn-tap px-2 py-1 rounded-full text-[11px] font-medium text-white/90 transition-colors">2x</button>
+      </div>
+
+      <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 z-10">
+        <button id="btn-flash" type="button" aria-pressed="false" title="เปิด/ปิดแฟลช" class="btn-tap w-9 h-9 rounded-full bg-black/50 backdrop-blur-md text-white text-sm border border-white/20 flex items-center justify-center transition-colors">
+          ⚡
+        </button>
+        <button id="btn-mirror" type="button" class="btn-tap px-2.5 py-1.5 rounded-full bg-black/50 backdrop-blur-md text-white text-xs border border-white/20">
           🪞 กลับด้าน
         </button>
         <button id="btn-flip" type="button" class="btn-tap w-9 h-9 rounded-full bg-black/50 backdrop-blur-md text-white text-sm border border-white/20 flex items-center justify-center">
@@ -2018,6 +2027,9 @@
       filterId: 'normal',
       facingMode: 'user',
       mirrored: true,
+      flashOn: false,
+      zoom: 1,
+      useHardwareZoom: false,
       soundOn: true,
       stream: null,
       isCapturing: false,
@@ -2071,9 +2083,10 @@
     }
 
     function triggerFlash() {
+      if (!state.flashOn) return;
       const f = document.getElementById('flash-overlay');
       f.classList.add('active');
-      requestAnimationFrame(() => setTimeout(() => f.classList.remove('active'), 80));
+      requestAnimationFrame(() => setTimeout(() => f.classList.remove('active'), 180));
     }
 
     function buildCarousel() {
@@ -2151,7 +2164,10 @@
         state.stream = stream;
         videoEl.srcObject = stream;
         await videoEl.play();
-        if (requestId === state.cameraRequestId) applyVideoStyle();
+        if (requestId === state.cameraRequestId) {
+          await setZoom(state.zoom);
+          await applyFlashConstraint();
+        }
       } catch (e) {
         if (requestId === state.cameraRequestId) {
           camError.classList.remove('hidden');
@@ -2180,9 +2196,60 @@
     }
 
     function applyVideoStyle() {
-      videoEl.classList.toggle('mirrored', state.mirrored);
+      const z = state.useHardwareZoom ? 1 : state.zoom;
+      const sx = state.mirrored ? -z : z;
+      videoEl.classList.remove('mirrored');
+      videoEl.style.transform = `scale(${sx}, ${z})`;
       const flt = FILTERS.find((f) => f.id === state.filterId) || FILTERS[0];
       videoEl.style.filter = flt.css;
+    }
+
+    async function applyFlashConstraint() {
+      const btn = document.getElementById('btn-flash');
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(state.flashOn));
+        btn.classList.toggle('bg-amber-400', state.flashOn);
+        btn.classList.toggle('text-ink', state.flashOn);
+        btn.classList.toggle('border-amber-200', state.flashOn);
+        btn.classList.toggle('bg-black/50', !state.flashOn);
+        btn.classList.toggle('text-white', !state.flashOn);
+      }
+      if (!state.stream) return;
+      const track = state.stream.getVideoTracks()[0];
+      if (!track || !track.getCapabilities) return;
+      try {
+        const caps = track.getCapabilities();
+        if (caps.torch) {
+          await track.applyConstraints({ advanced: [{ torch: state.flashOn }] });
+        }
+      } catch (e) {}
+    }
+
+    async function setZoom(level) {
+      state.zoom = level;
+      state.useHardwareZoom = false;
+      if (state.stream) {
+        const track = state.stream.getVideoTracks()[0];
+        if (track && track.getCapabilities) {
+          try {
+            const caps = track.getCapabilities();
+            if (caps.zoom) {
+              const clamped = Math.min(Math.max(level, caps.zoom.min), caps.zoom.max);
+              await track.applyConstraints({ advanced: [{ zoom: clamped }] });
+              state.useHardwareZoom = true;
+            }
+          } catch (e) {
+            state.useHardwareZoom = false;
+          }
+        }
+      }
+      document.querySelectorAll('.zoom-btn').forEach((btn) => {
+        const active = parseFloat(btn.dataset.zoom) === level;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-ink', active);
+        btn.classList.toggle('text-white/90', !active);
+      });
+      applyVideoStyle();
     }
 
     function updateCropGuide() {
@@ -2354,7 +2421,15 @@
           ctx.translate(width, 0);
           ctx.scale(-1, 1);
         }
-        ctx.drawImage(videoEl, 0, 0, width, height);
+        if (!state.useHardwareZoom && state.zoom > 1) {
+          const sw = width / state.zoom;
+          const sh = height / state.zoom;
+          const sx = (width - sw) / 2;
+          const sy = (height - sh) / 2;
+          ctx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, width, height);
+        } else {
+          ctx.drawImage(videoEl, 0, 0, width, height);
+        }
         state.photos[slot] = photoCanvas;
         return true;
       } catch (error) {
@@ -2576,6 +2651,16 @@
     document.getElementById('btn-sound').addEventListener('click', (e) => {
       state.soundOn = !state.soundOn;
       e.currentTarget.textContent = state.soundOn ? '🔊' : '🔇';
+    });
+    document.getElementById('btn-flash').addEventListener('click', async () => {
+      state.flashOn = !state.flashOn;
+      await applyFlashConstraint();
+      showToast(state.flashOn ? 'เปิดแฟลชแล้ว ⚡' : 'ปิดแฟลชแล้ว');
+    });
+    document.querySelectorAll('.zoom-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setZoom(parseFloat(btn.dataset.zoom));
+      });
     });
     document.getElementById('btn-mirror').addEventListener('click', () => {
       state.mirrored = !state.mirrored;
