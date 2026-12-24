@@ -284,7 +284,7 @@
   <!-- ============================================================ -->
   <!-- VIEW 2: CAMERA & CAPTURE -->
   <!-- ============================================================ -->
-  <div id="view-camera" class="hidden flex-1 flex flex-col max-w-md w-full mx-auto px-4 pb-6 pt-3 gap-3 safe-bottom">
+  <div id="view-camera" class="hidden h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-col max-w-md w-full mx-auto px-3 pt-2 gap-2 safe-bottom">
     <!-- Top bar -->
     <div class="flex items-center justify-between">
       <button id="btn-back-picker" type="button" class="btn-tap px-3.5 py-2 rounded-full border border-line bg-white text-xs font-medium text-ink flex items-center gap-1 shadow-sm">
@@ -302,7 +302,7 @@
     </div>
 
     <!-- Camera Preview -->
-    <div id="camera-stage" class="relative w-full aspect-[3/4] max-h-[54dvh] rounded-3xl overflow-hidden bg-neutral-900 shadow-xl flex items-center justify-center">
+    <div id="camera-stage" class="relative flex-1 min-h-[180px] w-full rounded-2xl overflow-hidden bg-neutral-900 shadow-xl flex items-center justify-center">
       <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover mirrored"></video>
 
       <!-- Crop guide overlay showing which part will be kept/cropped for the current frame slot -->
@@ -340,45 +340,45 @@
     </div>
 
     <!-- Capture options -->
-    <div class="grid grid-cols-2 gap-2">
-      <div class="rounded-2xl border border-line bg-white p-2.5">
-        <div class="text-[11px] text-muted mb-1.5">รูปแบบการถ่าย</div>
+    <div class="shrink-0 grid grid-cols-2 gap-1.5">
+      <div class="rounded-xl border border-line bg-white p-2">
+        <div class="text-[10px] text-muted mb-1">รูปแบบการถ่าย</div>
         <div class="grid grid-cols-2 gap-1">
-          <button id="btn-mode-manual" type="button" aria-pressed="true" class="btn-tap rounded-xl px-2 py-2 text-xs bg-ink text-white">ถ่ายทีละรูป</button>
-          <button id="btn-mode-auto" type="button" aria-pressed="false" class="btn-tap rounded-xl px-2 py-2 text-xs border border-line text-ink">ถ่ายอัตโนมัติ</button>
+          <button id="btn-mode-manual" type="button" aria-pressed="true" class="btn-tap rounded-lg px-1.5 py-1.5 text-[11px] bg-ink text-white">ถ่ายทีละรูป</button>
+          <button id="btn-mode-auto" type="button" aria-pressed="false" class="btn-tap rounded-lg px-1.5 py-1.5 text-[11px] border border-line text-ink">ถ่ายอัตโนมัติ</button>
         </div>
       </div>
-      <div class="rounded-2xl border border-line bg-white p-2.5">
-        <div class="text-[11px] text-muted mb-1.5">นับถอยหลังก่อนถ่าย</div>
+      <div class="rounded-xl border border-line bg-white p-2">
+        <div class="text-[10px] text-muted mb-1">นับถอยหลังก่อนถ่าย</div>
         <div class="grid grid-cols-2 gap-1">
-          <button id="btn-countdown-on" type="button" aria-pressed="true" class="btn-tap rounded-xl px-2 py-2 text-xs bg-ink text-white">เปิด</button>
-          <button id="btn-countdown-off" type="button" aria-pressed="false" class="btn-tap rounded-xl px-2 py-2 text-xs border border-line text-ink">ปิด</button>
+          <button id="btn-countdown-on" type="button" aria-pressed="true" class="btn-tap rounded-lg px-1.5 py-1.5 text-[11px] bg-ink text-white">เปิด</button>
+          <button id="btn-countdown-off" type="button" aria-pressed="false" class="btn-tap rounded-lg px-1.5 py-1.5 text-[11px] border border-line text-ink">ปิด</button>
         </div>
       </div>
     </div>
 
     <!-- Shot thumbnails: tap a slot to retake that photo -->
-    <div id="slot-thumbs" class="flex items-center justify-center gap-2"></div>
-    <p class="text-center text-[10px] text-muted -mt-2">แตะช่องรูปเพื่อเลือกช่องที่ต้องการถ่ายใหม่</p>
+    <div id="slot-thumbs" class="shrink-0 flex items-center justify-center gap-1.5"></div>
+    <p class="shrink-0 text-center text-[10px] text-muted -mt-1">แตะช่องรูปเพื่อเลือกช่องที่ต้องการถ่ายใหม่</p>
 
     <!-- Filters -->
-    <div id="filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+    <div id="filter-bar" class="shrink-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
 
     <!-- Actions -->
-    <div class="flex items-center justify-between gap-3 pt-1 mt-auto">
-      <button id="btn-upload" type="button" class="btn-tap flex-1 py-3 rounded-2xl border border-line bg-white text-xs font-medium text-ink shadow-sm flex flex-col items-center gap-0.5">
-        <span class="text-base">🖼️</span>
+    <div class="shrink-0 flex items-center justify-between gap-2.5 pt-0.5 pb-1">
+      <button id="btn-upload" type="button" class="btn-tap flex-1 py-2 rounded-2xl border border-line bg-white text-[11px] font-medium text-ink shadow-sm flex flex-col items-center gap-0.5">
+        <span class="text-sm">🖼️</span>
         <span>อัปโหลดรูป</span>
       </button>
 
-      <button id="btn-shutter" type="button" class="btn-tap w-20 h-20 rounded-full border-4 border-ink bg-white p-1.5 shadow-xl flex items-center justify-center shrink-0">
-        <div class="w-full h-full rounded-full bg-ink flex items-center justify-center text-white text-xl">
+      <button id="btn-shutter" type="button" class="btn-tap w-16 h-16 rounded-full border-4 border-ink bg-white p-1 shadow-xl flex items-center justify-center shrink-0">
+        <div class="w-full h-full rounded-full bg-ink flex items-center justify-center text-white text-lg">
           ●
         </div>
       </button>
 
-      <button id="btn-reset-shots" type="button" class="btn-tap flex-1 py-3 rounded-2xl border border-line bg-white text-xs font-medium text-ink shadow-sm flex flex-col items-center gap-0.5">
-        <span class="text-base">↻</span>
+      <button id="btn-reset-shots" type="button" class="btn-tap flex-1 py-2 rounded-2xl border border-line bg-white text-[11px] font-medium text-ink shadow-sm flex flex-col items-center gap-0.5">
+        <span class="text-sm">↻</span>
         <span>ถ่ายใหม่</span>
       </button>
     </div>
@@ -2249,7 +2249,7 @@
         btn.setAttribute('aria-label', state.photos[i] ? `เลือกภาพที่ ${i + 1} เพื่อถ่ายใหม่` : `เลือกช่องภาพที่ ${i + 1}`);
         btn.setAttribute('aria-pressed', String(i === state.activeSlot));
         const active = i === state.activeSlot;
-        btn.className = `btn-tap w-11 h-14 rounded-lg overflow-hidden border-2 flex items-center justify-center bg-white ${
+        btn.className = `btn-tap w-10 h-11 rounded-lg overflow-hidden border-2 flex items-center justify-center bg-white ${
           active ? 'border-ink scale-105' : 'border-line'
         }`;
         if (state.photos[i]) {
