@@ -1094,9 +1094,11 @@
       } else if (id === 'choco-bear' || id === 'brown-star-clean') {
         ctx.fillStyle = '#3d2516';
         ctx.fillRect(0, 0, W, H);
-        for (let y = 34; y < H; y += 84) {
-          for (let x = 32; x < W; x += 96) {
-            drawStarShape(ctx, x + ((y / 84) % 2 === 0 ? 0 : 38), y, 5, 16, 6.5, '#f6e7c8');
+        for (let row = 0; row * 84 + 34 < H - 16; row++) {
+          const y = 34 + row * 84;
+          const offsetX = row % 2 === 0 ? 0 : 36;
+          for (let x = 32 + offsetX; x < W - 20; x += 88) {
+            drawStarShape(ctx, x, y, 5, 16, 6.5, '#f6e7c8');
           }
         }
       } else if (id === 'silver-memories') {
@@ -1155,12 +1157,28 @@
         ctx.strokeStyle = '#295936'; ctx.lineWidth = 20;
         roundRectPath(ctx, 78, 82, W - 156, H - 164, 14); ctx.stroke();
       } else if (id === 'garland-village-strip') {
-        ctx.fillStyle = '#121212';
+        // พื้นหลังสีเขียวเข้มอบอุ่นสไตล์คริสต์มาสแทนสีดำแข็งๆ
+        ctx.fillStyle = '#1b2e24';
         ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#fbf7f0';
-        roundRectPath(ctx, 74, 68, W - 148, H - 136, 12); ctx.fill();
-        ctx.strokeStyle = '#c8a25d'; ctx.lineWidth = 10;
-        roundRectPath(ctx, 74, 68, W - 148, H - 136, 12); ctx.stroke();
+        // เกล็ดหิมะเล็กๆ รอบขอบ
+        ctx.fillStyle = 'rgba(255, 250, 240, 0.35)';
+        for (let i = 0; i < 40; i++) {
+          ctx.beginPath();
+          ctx.arc((i * 83) % W, (i * 137) % H, (i % 2) + 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // กระดาษสีครีมอุ่นด้านใน พร้อมเงาเบาๆ
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = '#faf5eb';
+        roundRectPath(ctx, 74, 68, W - 148, H - 136, 14);
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = '#c8a25d';
+        ctx.lineWidth = 4;
+        roundRectPath(ctx, 82, 76, W - 164, H - 152, 10);
+        ctx.stroke();
       } else if (id === 'special-day-plaid') {
         drawGingham(ctx, W, H, '#fbf8f2', '#c86432', '#9fc088', 56);
       } else if (id === 'googly-red-strip') {
@@ -1391,9 +1409,9 @@
           ctx.restore();
         });
         const letters = [
-          { ch: 'E', x: 54, y: 150, bg: '#f06292' },
-          { ch: 'S', x: 86, y: 215, bg: '#1c2b4a' },
-          { ch: 'H', x: 52, y: 280, bg: '#ffee58' },
+          { ch: 'I', x: 54, y: 150, bg: '#f06292' },
+          { ch: 'L', x: 86, y: 215, bg: '#1c2b4a' },
+          { ch: 'Y', x: 52, y: 280, bg: '#ffee58' },
         ];
         letters.forEach((l) => {
           ctx.beginPath(); ctx.arc(l.x, l.y, 26, 0, Math.PI * 2);
@@ -1408,10 +1426,14 @@
         drawHeart(ctx, 118, 920, 62, '#ff8cb8', '#fff');
         drawRibbonBow(ctx, 84, 1080, 1.0, '#f48fb1', '#fff');
         drawStarShape(ctx, 490, 560, 12, 46, 22, '#1c2b4a', '#fff', 4);
+        const _d = new Date();
+        const _dd = String(_d.getDate()).padStart(2, '0');
+        const _mm = String(_d.getMonth() + 1).padStart(2, '0');
+        const _yy = String(_d.getFullYear()).slice(-2);
         const tags = [
-          { t: '13', x: 500, y: 800, r: 0.14 },
-          { t: '01', x: 508, y: 920, r: -0.1 },
-          { t: '09', x: 512, y: 1030, r: 0.05 },
+          { t: _dd, x: 500, y: 800, r: 0.14 },
+          { t: _mm, x: 508, y: 920, r: -0.1 },
+          { t: _yy, x: 512, y: 1030, r: 0.05 },
         ];
         tags.forEach((tg) => {
           ctx.save();
@@ -1654,12 +1676,39 @@
         ctx.fillStyle = '#fff8e7'; ctx.font = 'bold 26px "Kanit", sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('Merry', 300, 1605); ctx.fillText('Christmas!', 300, 1640);
       } else if (id === 'garland-village-strip') {
-        [105, 465, 825, 1185].forEach((y) => drawFairyLights(ctx, 114, y, 486, y, 8));
-        drawPineTree(ctx, 185, 1735, 1.25);
-        drawPineTree(ctx, 415, 1735, 1.25);
-        drawSnowman(ctx, 300, 1735, 1.05);
-        drawRibbonBow(ctx, 125, 1685, 1.45, '#8b1e24', '#f5e3c1');
-        drawRibbonBow(ctx, 475, 1685, 1.45, '#8b1e24', '#f5e3c1');
+        // กรอบสีทองบางๆ รอบแต่ละช่องรูป
+        frame.slots.forEach((s) => {
+          ctx.strokeStyle = '#d4b882';
+          ctx.lineWidth = 4;
+          roundRectPath(ctx, s.x, s.y, s.w, s.h, s.r);
+          ctx.stroke();
+        });
+        // ไฟประดับโค้งอย่างเป็นธรรมชาติเหนือรูป
+        drawFairyLights(ctx, 98, 96, 502, 96, 9);
+        drawFairyLights(ctx, 104, 462, 496, 462, 8);
+        drawFairyLights(ctx, 104, 822, 496, 822, 8);
+        drawFairyLights(ctx, 104, 1182, 496, 1182, 8);
+        // เนินหิมะโค้งด้านล่าง
+        ctx.fillStyle = '#efe9dc';
+        ctx.beginPath();
+        ctx.moveTo(84, 1720);
+        ctx.quadraticCurveTo(300, 1640, 516, 1720);
+        ctx.lineTo(516, 1720);
+        ctx.lineTo(84, 1720);
+        ctx.closePath();
+        ctx.fill();
+        // ต้นสนขนาดต่างกัน + ตุ๊กตาหิมะวางเหลื่อมอย่างเป็นธรรมชาติ
+        drawPineTree(ctx, 162, 1690, 1.05);
+        drawPineTree(ctx, 215, 1705, 0.78);
+        drawPineTree(ctx, 438, 1695, 1.12);
+        drawSnowman(ctx, 305, 1700, 0.92);
+        // โบว์เล็กๆ มุมบน
+        drawRibbonBow(ctx, 300, 82, 1.1, '#8b1e24', '#f5e3c1');
+        // ข้อความด้านล่าง
+        ctx.fillStyle = '#5c4028';
+        ctx.textAlign = 'center';
+        ctx.font = 'italic 600 28px "Playfair Display", serif';
+        ctx.fillText('Warm Christmas Village', W / 2, 1528);
       } else if (id === 'special-day-plaid') {
         ctx.fillStyle = '#fff8eb'; ctx.font = 'bold 44px "Playfair Display", serif'; ctx.textAlign = 'center';
         ctx.fillText('Special Day', 300, 142);
@@ -1740,7 +1789,7 @@
         ctx.fillStyle = '#991b1b';
         ctx.textAlign = 'center';
         ctx.font = 'italic 700 52px "Playfair Display", serif';
-        ctx.fillText('Merry & Bright', W / 2, 1525);
+        ctx.fillText('Merry Christmas', W / 2, 1525);
         ctx.fillStyle = '#1f4d36';
         ctx.font = '600 28px "Kanit", sans-serif';
         ctx.fillText(nowDate.dot, W / 2, 1580);
@@ -1954,7 +2003,7 @@
         ctx.fillText('Signed with Love', W / 2, 1235);
         ctx.fillStyle = '#8b5e3c';
         ctx.font = '500 24px "Kanit", sans-serif';
-        ctx.fillText('BANGKOK  ·  LIMITED EDITION', W / 2, 1295);
+        ctx.fillText('CHAINAT  ·  LIMITED EDITION', W / 2, 1295);
       }
     }
 
