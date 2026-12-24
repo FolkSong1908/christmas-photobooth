@@ -291,6 +291,11 @@
     <div id="camera-stage" class="relative w-full aspect-[3/4] max-h-[54dvh] rounded-3xl overflow-hidden bg-neutral-900 shadow-xl flex items-center justify-center">
       <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover mirrored"></video>
 
+      <!-- Crop guide overlay showing which part will be kept/cropped for the current frame slot -->
+      <div id="crop-guide" class="hidden absolute inset-0 pointer-events-none z-[5] overflow-hidden">
+        <div id="crop-guide-box" class="absolute border-2 border-dashed border-white/75 rounded-md shadow-[0_0_0_9999px_rgba(0,0,0,0.42)] transition-all duration-200"></div>
+      </div>
+
       <!-- Camera fallback box -->
       <div id="cam-error" class="hidden absolute inset-0 bg-neutral-900/95 text-white p-6 flex flex-col items-center justify-center text-center gap-3 z-20">
         <div class="text-3xl">📷</div>
@@ -2117,9 +2122,58 @@
       videoEl.style.filter = flt.css;
     }
 
+    function updateCropGuide() {
+      const guide = document.getElementById('crop-guide');
+      const box = document.getElementById('crop-guide-box');
+      const stage = document.getElementById('camera-stage');
+      if (!guide || !box || !stage) return;
+
+      if (viewCamera.classList.contains('hidden')) {
+        guide.classList.add('hidden');
+        return;
+      }
+
+      const frame = FRAMES[state.activeIndex];
+      const slotIdx = Math.min(state.activeSlot, frame.slots.length - 1);
+      const slot = frame.slots[slotIdx];
+      if (!slot) {
+        guide.classList.add('hidden');
+        return;
+      }
+
+      const stageW = stage.clientWidth;
+      const stageH = stage.clientHeight;
+      if (!stageW || !stageH) {
+        guide.classList.add('hidden');
+        return;
+      }
+
+      const slotRatio = slot.w / slot.h;
+      const stageRatio = stageW / stageH;
+
+      let gw, gh;
+      if (slotRatio > stageRatio) {
+        gw = stageW;
+        gh = stageW / slotRatio;
+      } else {
+        gh = stageH;
+        gw = stageH * slotRatio;
+      }
+
+      const left = (stageW - gw) / 2;
+      const top = (stageH - gh) / 2;
+
+      box.style.width = `${gw}px`;
+      box.style.height = `${gh}px`;
+      box.style.left = `${left}px`;
+      box.style.top = `${top}px`;
+      guide.classList.remove('hidden');
+    }
+
     function updateShotProgress() {
       const f = FRAMES[state.activeIndex];
       document.getElementById('shot-progress').textContent = `${Math.min(state.activeSlot + 1, f.shots)}/${f.shots}`;
+      updateCropGuide();
     }
 
     function renderSlotThumbs() {
@@ -2509,6 +2563,11 @@
       renderFilterBar();
       syncCaptureOptions();
     });
+
+    window.addEventListener('resize', () => {
+      if (!viewCamera.classList.contains('hidden')) updateCropGuide();
+    });
+    videoEl.addEventListener('loadedmetadata', updateCropGuide);
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
