@@ -372,20 +372,11 @@
     </div>
 
     <!-- Capture options -->
-    <div class="shrink-0 grid grid-cols-2 gap-1.5">
-      <div class="rounded-xl border border-line bg-white p-2">
-        <div class="text-[10px] text-muted mb-1">รูปแบบการถ่าย</div>
-        <div class="grid grid-cols-2 gap-1">
-          <button id="btn-mode-manual" type="button" aria-pressed="true" class="btn-tap rounded-lg px-1.5 py-1.5 text-[11px] bg-ink text-white">ถ่ายทีละรูป</button>
-          <button id="btn-mode-auto" type="button" aria-pressed="false" class="btn-tap rounded-lg px-1.5 py-1.5 text-[11px] border border-line text-ink">ถ่ายอัตโนมัติ</button>
-        </div>
-      </div>
-      <div class="rounded-xl border border-line bg-white p-2">
-        <div class="text-[10px] text-muted mb-1">นับถอยหลังก่อนถ่าย</div>
-        <div class="grid grid-cols-2 gap-1">
-          <button id="btn-countdown-on" type="button" aria-pressed="true" class="btn-tap rounded-lg px-1.5 py-1.5 text-[11px] bg-ink text-white">เปิด</button>
-          <button id="btn-countdown-off" type="button" aria-pressed="false" class="btn-tap rounded-lg px-1.5 py-1.5 text-[11px] border border-line text-ink">ปิด</button>
-        </div>
+    <div class="shrink-0 rounded-xl border border-line bg-white p-2">
+      <div class="text-[10px] text-muted mb-1">รูปแบบการถ่าย</div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="btn-mode-manual" type="button" aria-pressed="true" class="btn-tap rounded-lg px-2 py-1.5 text-[11px] bg-ink text-white">ถ่ายทีละรูป</button>
+        <button id="btn-mode-auto" type="button" aria-pressed="false" class="btn-tap rounded-lg px-2 py-1.5 text-[11px] border border-line text-ink">ถ่ายอัตโนมัติ</button>
       </div>
     </div>
 
@@ -2056,7 +2047,7 @@
       stream: null,
       isCapturing: false,
       captureMode: 'manual',
-      countdownEnabled: true,
+      countdownEnabled: false,
       cancelCapture: false,
       cameraRequestId: 0,
     };
@@ -2488,13 +2479,11 @@
     }
 
     function syncCaptureOptions() {
+      state.countdownEnabled = state.captureMode === 'auto';
       const manual = document.getElementById('btn-mode-manual');
       const auto = document.getElementById('btn-mode-auto');
-      const countOn = document.getElementById('btn-countdown-on');
-      const countOff = document.getElementById('btn-countdown-off');
 
-      [[manual, state.captureMode === 'manual'], [auto, state.captureMode === 'auto'],
-       [countOn, state.countdownEnabled], [countOff, !state.countdownEnabled]]
+      [[manual, state.captureMode === 'manual'], [auto, state.captureMode === 'auto']]
         .forEach(([button, active]) => {
           button.classList.toggle('bg-ink', active);
           button.classList.toggle('text-white', active);
@@ -2732,14 +2721,6 @@
       state.captureMode = 'auto';
       syncCaptureOptions();
       showToast('เลือกโหมดถ่ายอัตโนมัติ');
-    });
-    document.getElementById('btn-countdown-on').addEventListener('click', () => {
-      state.countdownEnabled = true;
-      syncCaptureOptions();
-    });
-    document.getElementById('btn-countdown-off').addEventListener('click', () => {
-      state.countdownEnabled = false;
-      syncCaptureOptions();
     });
     document.getElementById('btn-shutter').addEventListener('click', captureShot);
     document.getElementById('btn-reset-shots').addEventListener('click', () => {
