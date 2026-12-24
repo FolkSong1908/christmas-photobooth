@@ -222,7 +222,7 @@
         </div>
         <div>
           <h1 class="text-lg font-semibold leading-tight text-ink">เลือกแบบ</h1>
-          <p class="text-[11px] text-muted">เลื่อนซ้ายขวาเพื่อดูแบบทั้งหมด 22 สไตล์</p>
+          <p class="text-[11px] text-muted">เลื่อนซ้ายขวาเพื่อดูแบบทั้งหมด 26 สไตล์</p>
         </div>
       </div>
 
@@ -663,6 +663,56 @@
         slots: [
           { x: 72, y: 260, w: 456, h: 520, r: 228 },
           { x: 72, y: 880, w: 456, h: 520, r: 228 },
+        ],
+      },
+      {
+        id: 'y2k-chrome-cyber',
+        name: 'Y2K Chrome',
+        shots: 4,
+        width: 600,
+        height: 1800,
+        slots: [
+          { x: 64, y: 88, w: 472, h: 332, r: 16 },
+          { x: 64, y: 456, w: 472, h: 332, r: 16 },
+          { x: 64, y: 824, w: 472, h: 332, r: 16 },
+          { x: 64, y: 1192, w: 472, h: 332, r: 16 },
+        ],
+      },
+      {
+        id: 'coquette-pink-bow',
+        name: 'Coquette Ribbon',
+        shots: 3,
+        width: 600,
+        height: 1800,
+        slots: [
+          { x: 78, y: 140, w: 444, h: 376, r: 24 },
+          { x: 78, y: 580, w: 444, h: 376, r: 24 },
+          { x: 78, y: 1020, w: 444, h: 376, r: 24 },
+        ],
+      },
+      {
+        id: 'korean-pastel-sky',
+        name: 'Pastel Sky Cloud',
+        shots: 4,
+        width: 600,
+        height: 1800,
+        slots: [
+          { x: 68, y: 76, w: 464, h: 340, r: 22 },
+          { x: 68, y: 450, w: 464, h: 340, r: 22 },
+          { x: 68, y: 824, w: 464, h: 340, r: 22 },
+          { x: 68, y: 1198, w: 464, h: 340, r: 22 },
+        ],
+      },
+      {
+        id: 'retro-receipt',
+        name: 'Retro Receipt',
+        shots: 3,
+        width: 600,
+        height: 1800,
+        slots: [
+          { x: 68, y: 240, w: 464, h: 360, r: 4 },
+          { x: 68, y: 640, w: 464, h: 360, r: 4 },
+          { x: 68, y: 1040, w: 464, h: 360, r: 4 },
         ],
       },
     ];
@@ -1224,6 +1274,70 @@
           ctx.arc(sx, sy, r, 0, Math.PI * 2);
           ctx.fill();
         }
+      } else if (id === 'y2k-chrome-cyber') {
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#c0c7d1');
+        grad.addColorStop(0.25, '#f1f5f9');
+        grad.addColorStop(0.5, '#94a3b8');
+        grad.addColorStop(0.75, '#e2e8f0');
+        grad.addColorStop(1, '#64748b');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+        // เส้นกริดสไตล์ Y2K
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1.5;
+        for (let y = 0; y < H; y += 60) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        for (let x = 0; x < W; x += 60) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+      } else if (id === 'coquette-pink-bow') {
+        ctx.fillStyle = '#fdf2f4';
+        ctx.fillRect(0, 0, W, H);
+        // ลายจุดสีชมพูอ่อน
+        ctx.fillStyle = '#f9d5df';
+        for (let y = 30; y < H; y += 54) {
+          for (let x = 24; x < W; x += 54) {
+            ctx.beginPath();
+            ctx.arc(x + ((y / 54) % 2 === 0 ? 0 : 24), y, 5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        // กรอบลูกไม้สีขาวด้านใน
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 16;
+        roundRectPath(ctx, 28, 28, W - 56, H - 56, 32);
+        ctx.stroke();
+      } else if (id === 'korean-pastel-sky') {
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, '#a8d8ff');
+        grad.addColorStop(0.55, '#d6eeff');
+        grad.addColorStop(1, '#f4f9ff');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+        // ก้อนเมฆฟูๆ
+        const drawCloud = (cx, cy, s) => {
+          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 34 * s, 0, Math.PI * 2);
+          ctx.arc(cx - 32 * s, cy + 10 * s, 26 * s, 0, Math.PI * 2);
+          ctx.arc(cx + 34 * s, cy + 10 * s, 28 * s, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        drawCloud(90, 260, 1.3);
+        drawCloud(510, 620, 1.2);
+        drawCloud(110, 1080, 1.4);
+        drawCloud(490, 1520, 1.5);
+      } else if (id === 'retro-receipt') {
+        ctx.fillStyle = '#f8f6f1';
+        ctx.fillRect(0, 0, W, H);
+        // เส้นประใบเสร็จด้านข้าง
+        ctx.strokeStyle = '#d4d0c8';
+        ctx.setLineDash([8, 8]);
+        ctx.lineWidth = 2;
+        ctx.strokeRect(24, 24, W - 48, H - 48);
+        ctx.setLineDash([]);
       }
     }
 
@@ -1678,6 +1792,92 @@
         ctx.fillStyle = '#e2e8f0';
         ctx.font = '400 24px "Kanit", sans-serif';
         ctx.fillText('CHRISTMAS MEMORIES', W / 2, 1605);
+      } else if (id === 'y2k-chrome-cyber') {
+        frame.slots.forEach((s) => {
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 6;
+          roundRectPath(ctx, s.x, s.y, s.w, s.h, s.r);
+          ctx.stroke();
+        });
+        // ดาว 4 แฉกสไตล์ Y2K
+        drawStarShape(ctx, 86, 98, 4, 34, 8, '#ffffff', '#1e293b', 3);
+        drawStarShape(ctx, 520, 472, 4, 30, 7, '#ffffff', '#1e293b', 3);
+        drawStarShape(ctx, 78, 846, 4, 32, 8, '#38bdf8', '#1e293b', 3);
+        drawStarShape(ctx, 514, 1210, 4, 36, 9, '#f472b6', '#1e293b', 3);
+        // ข้อความด้านล่าง
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'italic 700 58px "Playfair Display", serif';
+        ctx.fillText('CYBER Y2K', W / 2, 1630);
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 24px "Kanit", sans-serif';
+        ctx.fillText('★ EST. 2000 · PHOTOBOOTH ★', W / 2, 1685);
+      } else if (id === 'coquette-pink-bow') {
+        frame.slots.forEach((s, i) => {
+          ctx.strokeStyle = '#e5a3b4';
+          ctx.lineWidth = 8;
+          roundRectPath(ctx, s.x, s.y, s.w, s.h, s.r);
+          ctx.stroke();
+          const bx = i % 2 === 0 ? s.x + s.w - 18 : s.x + 18;
+          drawRibbonBow(ctx, bx, s.y + 8, 1.35, '#e87ea1', '#ffffff');
+        });
+        drawHeart(ctx, 110, 1520, 26, '#f472b6', '#ffffff');
+        drawHeart(ctx, 490, 1520, 26, '#f472b6', '#ffffff');
+        ctx.fillStyle = '#9d4edd';
+        ctx.textAlign = 'center';
+        ctx.font = 'italic 700 58px "Caveat", cursive';
+        ctx.fillStyle = '#be185d';
+        ctx.fillText('sweetest memories', W / 2, 1535);
+        ctx.font = '500 22px "Playfair Display", serif';
+        ctx.fillText('♡ forever & always ♡', W / 2, 1595);
+      } else if (id === 'korean-pastel-sky') {
+        frame.slots.forEach((s) => {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 12;
+          roundRectPath(ctx, s.x, s.y, s.w, s.h, s.r);
+          ctx.stroke();
+        });
+        drawStarShape(ctx, 90, 88, 5, 22, 9, '#fef08a', '#ffffff', 3);
+        drawStarShape(ctx, 512, 840, 5, 24, 10, '#fef08a', '#ffffff', 3);
+        ctx.fillStyle = '#1d4ed8';
+        ctx.textAlign = 'center';
+        ctx.font = 'italic 700 48px "Playfair Display", serif';
+        ctx.fillText('Daydream', W / 2, 1635);
+        ctx.fillStyle = '#3b82f6';
+        ctx.font = '500 24px "Kanit", sans-serif';
+        ctx.fillText('TODAY · 4 CUTS', W / 2, 1690);
+      } else if (id === 'retro-receipt') {
+        // หัวใบเสร็จ
+        ctx.fillStyle = '#1a1a18';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 40px "Playfair Display", serif';
+        ctx.fillText('PHOTO RECEIPT', W / 2, 108);
+        ctx.font = '400 20px "Kanit", sans-serif';
+        ctx.fillStyle = '#57534e';
+        ctx.fillText('----------------------------------------', W / 2, 148);
+        ctx.fillText('DATE: 24/12/2026   TIME: 21:53', W / 2, 182);
+        ctx.fillText('----------------------------------------', W / 2, 212);
+        // กรอบรูปสีดำบางๆ
+        frame.slots.forEach((s) => {
+          ctx.strokeStyle = '#1a1a18';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(s.x, s.y, s.w, s.h);
+        });
+        // ท้ายใบเสร็จ + บาร์โค้ด
+        ctx.fillStyle = '#57534e';
+        ctx.font = '400 20px "Kanit", sans-serif';
+        ctx.fillText('----------------------------------------', W / 2, 1455);
+        ctx.fillStyle = '#1a1a18';
+        ctx.font = '600 24px "Kanit", sans-serif';
+        ctx.fillText('TOTAL MEMORIES: PRICELESS', W / 2, 1495);
+        const bx = 132;
+        const by = 1530;
+        for (let i = 0; i < 42; i++) {
+          ctx.fillStyle = '#1a1a18';
+          ctx.fillRect(bx + i * 8, by, (i % 3 === 0) ? 5 : 2, 96);
+        }
+        ctx.font = '500 22px "Kanit", sans-serif';
+        ctx.fillText('THANK YOU FOR COMING!', W / 2, 1680);
       }
     }
 
