@@ -222,7 +222,7 @@
         </div>
         <div>
           <h1 class="text-lg font-semibold leading-tight text-ink">เลือกแบบ</h1>
-          <p class="text-[11px] text-muted">เลื่อนซ้ายขวาเพื่อดูแบบทั้งหมด 29 สไตล์</p>
+          <p class="text-[11px] text-muted">เลื่อนซ้ายขวาเพื่อดูแบบทั้งหมด 21 สไตล์</p>
         </div>
       </div>
 
@@ -532,51 +532,6 @@
         ],
       },
       {
-        id: 'xmas-polaroid',
-        name: 'Xmas Polaroid',
-        shots: 1,
-        width: 900,
-        height: 1500,
-        slots: [{ x: 115, y: 430, w: 670, h: 630, r: 4, rot: -0.03 }],
-      },
-      {
-        id: 'xmas-polaroid-duo',
-        name: 'Xmas Polaroid Duo',
-        shots: 2,
-        width: 900,
-        height: 1500,
-        slots: [
-          { x: 175, y: 295, w: 365, h: 365, r: 2 },
-          { x: 425, y: 745, w: 365, h: 365, r: 2 },
-        ],
-      },
-      {
-        id: 'xmas-lace-green',
-        name: 'Xmas Lace Green',
-        shots: 4,
-        width: 600,
-        height: 1800,
-        slots: [
-          { x: 138, y: 80, w: 348, h: 315, r: 14 },
-          { x: 138, y: 485, w: 348, h: 315, r: 14 },
-          { x: 138, y: 890, w: 348, h: 315, r: 14 },
-          { x: 138, y: 1295, w: 348, h: 315, r: 14 },
-        ],
-      },
-      {
-        id: 'feliz-navidad-strip',
-        name: 'Feliz Navidad Strip',
-        shots: 4,
-        width: 600,
-        height: 1800,
-        slots: [
-          { x: 112, y: 175, w: 376, h: 285, r: 6 },
-          { x: 112, y: 535, w: 376, h: 285, r: 6 },
-          { x: 112, y: 895, w: 376, h: 285, r: 6 },
-          { x: 112, y: 1255, w: 376, h: 285, r: 6 },
-        ],
-      },
-      {
         id: 'garland-village-strip',
         name: 'Garland Village Strip',
         shots: 4,
@@ -588,46 +543,6 @@
           { x: 114, y: 845, w: 372, h: 270, r: 4 },
           { x: 114, y: 1205, w: 372, h: 270, r: 4 },
         ],
-      },
-      {
-        id: 'special-day-plaid',
-        name: 'Special Day Plaid',
-        shots: 3,
-        width: 600,
-        height: 1800,
-        slots: [
-          { x: 96, y: 210, w: 408, h: 350, r: 130 },
-          { x: 96, y: 690, w: 408, h: 330, r: 12 },
-          { x: 96, y: 1145, w: 408, h: 330, r: 12 },
-        ],
-      },
-      {
-        id: 'googly-red-strip',
-        name: 'Googly Red Strip',
-        shots: 3,
-        width: 600,
-        height: 1800,
-        slots: [
-          { x: 96, y: 225, w: 408, h: 300, r: 24 },
-          { x: 96, y: 685, w: 408, h: 300, r: 24 },
-          { x: 96, y: 1145, w: 408, h: 300, r: 24 },
-        ],
-      },
-      {
-        id: 'digicam-red',
-        name: 'DigiCam Red',
-        shots: 1,
-        width: 900,
-        height: 1500,
-        slots: [{ x: 120, y: 500, w: 540, h: 480, r: 16, rot: -0.05 }],
-      },
-      {
-        id: 'digicam-brown',
-        name: 'DigiCam Brown',
-        shots: 1,
-        width: 900,
-        height: 1500,
-        slots: [{ x: 130, y: 520, w: 560, h: 420, r: 14 }],
       },
       {
         id: 'candy-cane-noel',
@@ -1399,8 +1314,27 @@
       }
     }
 
+    function getDynamicDate() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      const months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+      const shortMonths = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      return {
+        slash: `${dd}/${mm}/${yyyy}`,
+        dot: `${dd} · ${mm} · ${yyyy}`,
+        time: `${hh}:${min}`,
+        monthYear: `${months[d.getMonth()]} ${yyyy}`,
+        stamp: `${dd} ${shortMonths[d.getMonth()]} ${yyyy}`,
+      };
+    }
+
     function drawFrameOverlay(ctx, frame, W, H) {
       const id = frame.id;
+      const nowDate = getDynamicDate();
 
       if (id === 'red-polka') {
         drawLaceStrip(ctx, 18, W, false);
@@ -1505,7 +1439,7 @@
           ctx.fillRect(bx + i * 8, by, lw, 118);
         }
         ctx.font = 'italic 500 32px "Playfair Display", serif';
-        ctx.fillText('08/06/2026', W / 2, 1695);
+        ctx.fillText(nowDate.slash, W / 2, 1695);
       } else if (id === 'snap-express') {
         ctx.fillStyle = '#7a1f24';
         ctx.textAlign = 'center';
@@ -1791,7 +1725,7 @@
         ctx.fillText('Merry & Bright', W / 2, 1525);
         ctx.fillStyle = '#1f4d36';
         ctx.font = '600 28px "Kanit", sans-serif';
-        ctx.fillText('25 · 12 · 2026', W / 2, 1580);
+        ctx.fillText(nowDate.dot, W / 2, 1580);
       } else if (id === 'cozy-cocoa-winter') {
         // กรอบครีมอบอุ่น
         frame.slots.forEach((s) => {
@@ -1913,7 +1847,7 @@
         ctx.font = '400 20px "Kanit", sans-serif';
         ctx.fillStyle = '#57534e';
         ctx.fillText('----------------------------------------', W / 2, 148);
-        ctx.fillText('DATE: 24/12/2026   TIME: 21:53', W / 2, 182);
+        ctx.fillText(`DATE: ${nowDate.slash}   TIME: ${nowDate.time}`, W / 2, 182);
         ctx.fillText('----------------------------------------', W / 2, 212);
         // กรอบรูปสีดำบางๆ
         frame.slots.forEach((s) => {
@@ -1944,7 +1878,7 @@
         ctx.fillText('just a little moment', W / 2, 1185);
         ctx.fillStyle = '#7a7872';
         ctx.font = '400 28px "Kanit", sans-serif';
-        ctx.fillText('24 · 12 · 2026', W / 2, 1245);
+        ctx.fillText(nowDate.dot, W / 2, 1245);
         // เทปใสแปะมุมบน
         drawTapeStrip(ctx, W / 2, 172, -0.04, 180, 44, 'rgba(220, 212, 198, 0.72)');
       } else if (id === 'magazine-cover-solo') {
@@ -1955,7 +1889,7 @@
         ctx.fillText('MOMENTS', W / 2, 148);
         ctx.font = '400 22px "Kanit", sans-serif';
         ctx.fillStyle = '#e5e5e0';
-        ctx.fillText('ISSUE NO. 26  ·  DECEMBER 2026', W / 2, 1365);
+        ctx.fillText(`ISSUE NO. 26  ·  ${nowDate.monthYear}`, W / 2, 1365);
         // กรอบบางรอบรูป
         const s = frame.slots[0];
         ctx.strokeStyle = 'rgba(255,255,255,0.65)';
@@ -1993,7 +1927,7 @@
         ctx.font = 'bold 20px "Playfair Display", serif';
         ctx.fillText('SPECIAL POST', 0, -10);
         ctx.font = 'bold 18px "Kanit", sans-serif';
-        ctx.fillText('24 DEC 2026', 0, 18);
+        ctx.fillText(nowDate.stamp, 0, 18);
         ctx.restore();
         // ข้อความด้านล่าง
         ctx.fillStyle = '#5c4028';
